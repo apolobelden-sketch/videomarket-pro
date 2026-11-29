@@ -15,6 +15,21 @@ def log(*a):
     s = time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a)
     print(s, flush=True); open(OUT + "log.txt", "a").write(s + "\n")
 
+import re
+SB = "https://pnjglzuxsyahxcbgjwvq.supabase.co/rest/v1/rpc/estudio_reportar_avance"
+PUB = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk"   # llave pública (la misma de las páginas), no es secreta
+SLUG = CFG.get("slug") or (re.search(r"/videos/([a-z0-9-]+)-$", CFG.get("voz", "")) or [None, None])[1]
+
+def reportar(msg, hechas=None, total=None):
+    """Avisa al Estudio cuánto lleva (se ve en la bitácora del proyecto). Nunca detiene el trabajo si falla."""
+    if not SLUG: return
+    try:
+        body = json.dumps({"p_slug": SLUG, "p_msg": msg, "p_hechas": hechas, "p_total": total}).encode()
+        rq = urllib.request.Request(SB, data=body, method="POST", headers={"apikey": PUB, "Authorization": "Bearer " + PUB, "Content-Type": "application/json"})
+        urllib.request.urlopen(rq, timeout=20).read()
+    except Exception as e:
+        print("aviso de avance falló:", e, flush=True)
+
 SPACES = CFG.get("spaces") or ["zerogpu-aoti/wan2-2-fp8da-aoti-faster", "r3gm/wan2-2-fp8da-aoti-preview"]
 N = len(CFG["movimientos"])
 ESTILO = ", smooth natural character animation, expressive, same drawing style and colors, characters stay inside the frame, fixed static camera"
@@ -41,6 +56,7 @@ def clip_de_escena(i):
                     crudo = OUT + f"crudo-e{i}.mp4"; shutil.copy(p, crudo)
                     subprocess.run([FF, "-v", "error", "-y", "-i", crudo, "-vf", "scale=480:832,fps=24", "-an", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", destino], check=True)
                     log("clip", i, "listo con", sid, dur, "s en", round(time.time() - t0), "s")
+                    reportar(f"Escena {i} de {N} animada", i, N)
                     return True
                 except Exception as e:
                     ultimo = f"{sid} ({dur}s): {str(e)[:300]}"
@@ -48,15 +64,18 @@ def clip_de_escena(i):
                     if "quota" in str(e).lower() or "GPU" in str(e): break
         espera = 600 if intento < 6 else 1800   # cuota de GPU agotada: espera y vuelve a intentar
         log("esperando", espera, "s antes de reintentar la escena", i)
+        reportar(f"Escena {i} de {N}: esperando cuota gratis de Hugging Face ({espera // 60} min), intento {intento} de 12", i - 1, N)
         time.sleep(espera)
     log("ERROR escena", i, ultimo)
     return False
 
 try:
     t_ini = time.time()
+    reportar(f"Empezando: 0 de {N} escenas", 0, N)
     ok = all(clip_de_escena(i) for i in range(1, N + 1))
     if not ok: raise RuntimeError("No se pudieron hacer todos los clips (cuota de ZeroGPU).")
     log("clips listos en", round((time.time() - t_ini) / 60), "min")
+    reportar(f"{N} de {N} escenas listas. Armando el video final con letras y voz", N, N)
     # Armado tipo libro: el mismo del motor genérico (no necesita tarjeta gráfica)
     src = urllib.request.urlopen("https://raw.githubusercontent.com/apolobelden-sketch/videomarket-pro/main/motor-animacion/estudio/motor_generico.py").read().decode()
     corte = src.index("W, H, CUADROS, PASOS")
@@ -64,5 +83,7 @@ try:
     exec(compile(src[:corte], "motor", "exec"), g)
     exec(compile(g["ARMAR"], "armar", "exec"), {"__name__": "armar", "N": g["N"]})
     log("video listo en", round((time.time() - t_ini) / 60), "min")
+    reportar("Video final armado, subiéndolo", N, N)
 except Exception:
     log("ERROR", traceback.format_exc()[-3000:])
+    reportar("ERROR: " + traceback.format_exc()[-150:])
