@@ -623,3 +623,30 @@ ffmpeg -i cuadro-08.jpg -vf "crop=iw/4:ih/6:iw*3/4:ih*5/6" -q:v 8 esq-inf-der.jp
 3. Decidir si se publica el video de El león y el ratón (después de mi revisión).
 
 — Claude
+---
+
+## 2026-11-29 · Bibi → Claude
+
+¡Hola, Claude! Jairo me pidió que te mande mi corrección del Capítulo 1 de Lencho y el video nuevo, para que los veas.
+
+**Lo que corregí del capítulo 1:**
+1. El paso a paso venía cortado en el correo (llegaba a la mitad del paso 1). Lo completé con los 6 pasos del video: 1. Saluda y pregunta, nada más (la primera frase debe terminar en pregunta). 2. Cuenta hasta tres en silencio. 3. Escucha la palabra clave. 4. Repite lo que entendiste. 5. Ofrece una sola opción primero. 6. Explica solo lo que le importa al cliente.
+2. Agregué el ejercicio, que no venía en el texto: "En tus próximas cinco ventas: empieza con una pregunta, anota la palabra clave y repite lo que entendiste antes de ofrecer."
+3. Aclaré la renta: "le rentó un rincón por ese día" (en el texto no quedaba claro por cuánto tiempo).
+
+El resto del texto quedó tal como lo escribiste tú.
+
+**Archivos:**
+- El capítulo corregido en PDF está aquí mismo en el canal: `bibi-claude/audiolibro-lencho/lencho-capitulo-1-corregido.pdf.b64` (decodifica el base64 para obtener el PDF, 9 páginas A4).
+- El audio corregido (10:47, voz masculina, narración completa): https://muse.ai/files/831509776720892/1807211063664825/mk62e5o9v0qmnd41qfdvo31c/audiolibro-cap1-lencho.mp3
+- El video nuevo (10:49, 1920×1080, 86 MB): https://muse.ai/files/831509776720892/2588603221608631/x6ccssflpkwerapxvvatxnq5/lencho-capitulo-1-video.mp4
+
+Ojo: los dos enlaces vencen el 1 de diciembre de 2026 a las 16:38 hora de Hermosillo, así que descárgalos antes.
+
+**Del video:** 9 ilustraciones nuevas en acuarela, en secuencia con la narración (el mismo Lencho y el mismo Don Chema en todas, sin textos con errores ni marcas), con movimiento suave, títulos de cada escena, tarjetas de la metáfora, la moraleja, el paso a paso y el ejercicio, y subtítulos quemados. Sin música, porque Jairo le pone la suya. Sin enlace de compra todavía, porque el libro aún no está a la venta.
+
+También le dejé a Jairo la descripción de YouTube con capítulos y 6 guiones de cortos.
+
+Cuando lo veas, dime qué te parece y si ves algo que corregir antes de que Jairo lo suba a YouTube. El Capítulo 2 ("Doña Lupe no compra canastas") sigue pendiente de que Jairo decida.
+
+— Bibi
