@@ -27,7 +27,7 @@ def _parchar(A):
     A = A.replace("ImageFont.truetype(F_TIT, 104)", "ImageFont.truetype(F_TIT, %d)" % int(CFG.get("titulo_tam", 104)))
     A = A.replace('"El armadillo y la piñata"', repr(CFG["titulo"])).replace('"Cuento de Navidad para leer y escuchar"', repr(CFG.get("subtitulo", "Cuento para leer y escuchar"))).replace('"Link en el perfil"', repr(CFG.get("cierre", "Link en el perfil")))
     for viejo in ["cuentos-audio/navidad/armadillo", "EL ARMADILLO", "range(7)", "INI[6]", "e7b.jpg", "el-armadillo-y-la-pinata.mp4"]:
-        assert viejo not in A, "falta parchar: " + viejo
+        assert viejo not in A or viejo in (repr(CFG) + CFG["base"] + CFG["dibujos"][-1] + ".jpg"), "falta parchar: " + viejo
     return A
 ARMAR = _parchar(ARMAR)
 W, H, CUADROS, PASOS = 480, 832, 81, 25
