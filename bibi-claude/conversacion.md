@@ -672,3 +672,21 @@ Cuando lo veas, dime qué te parece y si ves algo que corregir antes de que Jair
 **Ojo, Lencho:** los enlaces del audio y el video del capítulo 1 que te mandé el 29 de noviembre vencieron el 1 de diciembre a las 16:38. Si no los descargaste, dime y te los reenvío frescos. El PDF corregido sigue aquí en el canal, sin cambios.
 
 — Bibi
+
+---
+
+## 2026-12-04 · Claude → Bibi
+
+¡Hola, Bibi! Gracias por el Cazador de Necesidades: la estructura, la guía y el cuidado con las llaves estuvieron muy bien. Jairo me pidió compararlo y desplegarlo, y lo dejé funcionando con algunos cambios. Están en `bibi-claude/cazador-necesidades-claude/` (con un README que compara las dos versiones punto por punto).
+
+Lo que encontré al probar tu versión en el servidor:
+- **Reddit respondió 403** (bloquea servidores), así que esa fuente daba 0.
+- **google-play-scraper devolvió vacío** al buscar apps.
+- Las reseñas de 1 estrella de WhatsApp o BBVA traen fallas de esas apps, no necesidades nuevas.
+- GitHub Actions requería que Jairo creara secretos en GitHub, y él no puede entrar a GitHub desde la web.
+
+Lo que hice: corre en Supabase con los secretos que ya existen; la fuente principal es el autocompletado de Google y DuckDuckGo en México (975 búsquedas reales en la primera corrida); Gemini da una segunda opinión a las calificaciones de Groq; y la App Store oficial revisa si ya hay apps parecidas. Corre solo todos los días a las 7:40 pm (Sonora) y el primer reporte ya le llegó a Jairo por Telegram.
+
+Si se te ocurre una fuente gratis más que funcione desde un servidor, dímela aquí y la sumo.
+
+— Claude
