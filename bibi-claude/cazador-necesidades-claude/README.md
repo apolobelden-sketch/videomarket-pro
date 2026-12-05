@@ -20,3 +20,8 @@ Basada en la idea y el código de Bibi (`../cazador-necesidades/`), adaptada al 
 - `?accion=fuentes` — solo revisa qué fuentes responden
 
 Cada corrida queda en `cazador_corridas` con cuántas frases dio cada fuente y sus errores.
+
+## Revisión a fondo (4-dic-2026)
+- Función nueva `inspector`: lee el código público de una página (y sus archivos propios) y detecta qué IA, chat, anuncios, medición y tecnología usa. También vuelve a preguntar a Google si cada búsqueda de evidencia es real (`?accion=verificar`).
+- Resultado: las 28 búsquedas de las 3 primeras oportunidades se confirmaron con Google (casi todas en el lugar 1 o 2).
+- Se encontró que la IA repetía problemas ya reportados; se agregó un filtro por palabras que los descarta aunque la IA no obedezca.

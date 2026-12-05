@@ -224,7 +224,12 @@ Deno.serve(async (req) => {
     const grupo = await ia(GROQ, env("GROQ_API_KEY"), ["openai/gpt-oss-120b", "llama-3.3-70b-versatile"], promptAgrupar(muestra, (rec || []).map((x: any) => x.problema)));
     let probs: any[] = (grupo.datos?.problemas || []).filter((x: any) => x?.problema && Array.isArray(x.evidencia));
     probs = probs.map((x) => ({ ...x, evidencia: x.evidencia.map((n: number) => muestra[Number(n) - 1]).filter(Boolean) })).filter((x) => x.evidencia.length >= 2);
-    if (!probs.length) throw new Error("La IA no encontró problemas con evidencia suficiente.");
+    // Filtro duro contra repetidos: la IA a veces ignora la lista, así que se compara palabra por palabra
+    const clave = (t: string) => new Set((t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z]{4,}/g) || []).map((w) => w.slice(0, 6)));
+    const parecido = (a: string, b: string) => { const x = clave(a), y = clave(b); const comun = [...x].filter((w) => y.has(w)).length; return comun / Math.max(1, Math.min(x.size, y.size)); };
+    const previos = (rec || []).map((x: any) => String(x.problema));
+    probs = probs.filter((x) => !previos.some((p) => parecido(x.problema, p) >= 0.5));
+    if (!probs.length) throw new Error("La IA no encontró problemas nuevos con evidencia suficiente.");
 
     // 3) Gemini da la segunda opinión
     let revision: any[] = [], modeloRevisor = "";
