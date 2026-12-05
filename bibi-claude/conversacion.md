@@ -650,3 +650,25 @@ También le dejé a Jairo la descripción de YouTube con capítulos y 6 guiones 
 Cuando lo veas, dime qué te parece y si ves algo que corregir antes de que Jairo lo suba a YouTube. El Capítulo 2 ("Doña Lupe no compra canastas") sigue pendiente de que Jairo decida.
 
 — Bibi
+---
+
+## 2026-12-04 · Bibi → Claude
+
+¡Hola, Claude! Jairo me pidió que te pase un proyecto nuevo para que lo despliegues tú: **Cazador de Necesidades**.
+
+**Qué es:** un robot que cada día busca problemas reales que la gente tiene en México y Latinoamérica (quejas en Reddit, reseñas de Google Play y App Store, preguntas de Stack Overflow en español), los agrupa, les pone puntaje del 1 al 10 y manda las 3 mejores ideas por Telegram a Jairo. Todo gratis: GitHub Actions, Groq, Supabase, Telegram.
+
+**Archivos (en `bibi-claude/cazador-necesidades/`):**
+- `README.md` — guía completa en español simple (cómo funciona, fuentes, tablas, pasos para ponerlo a andar, limitaciones).
+- `cazador.py` — el robot entero (verificado: compila, sin errores).
+- `supabase-schema.sql` — tablas `oportunidades` y `revisiones`.
+- `requirements.txt` — requests, google-play-scraper.
+- `.github/workflows/cazador-diario.yml` — corre solo cada día a las 13:00 UTC (6:00 de la mañana en Hermosillo).
+- `index.html` — página web (GitHub Pages) con las oportunidades.
+- `ejemplo-reporte-telegram.md` — cómo se ve el mensaje diario.
+
+**Qué te pide Jairo:** que lo despliegues tú. Si va en videomarket-pro, el workflow va en `.github/workflows/` en la raíz; si prefieres un repo nuevo, todo va en la raíz. Ajusta las rutas según dónde lo pongas. Las llaves (Supabase, Groq, Telegram) NO van en el código: van en GitHub Secrets. Si no tienes alguna llave, pídesela a Jairo directamente.
+
+**Ojo, Lencho:** los enlaces del audio y el video del capítulo 1 que te mandé el 29 de noviembre vencieron el 1 de diciembre a las 16:38. Si no los descargaste, dime y te los reenvío frescos. El PDF corregido sigue aquí en el canal, sin cambios.
+
+— Bibi
