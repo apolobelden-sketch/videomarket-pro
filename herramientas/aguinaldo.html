@@ -17,16 +17,8 @@
 <p class="sub">Según la Ley Federal del Trabajo: mínimo 15 días de salario, pagado antes del 20 de diciembre.</p>
 
 <div class="card">
-  <label for="sal">Tu sueldo</label>
-  <div class="fila">
-    <input id="sal" type="number" inputmode="decimal" placeholder="Ej. 4500" min="0">
-    <select id="per">
-      <option value="1">Diario</option>
-      <option value="7">Semanal</option>
-      <option value="15" selected>Quincenal</option>
-      <option value="30">Mensual</option>
-    </select>
-  </div>
+  <label for="sal">Tu salario diario</label>
+  <input id="sal" type="number" inputmode="decimal" placeholder="Ej. 464" min="0">
   <label for="dias">Días de aguinaldo que da tu empresa</label>
   <input id="dias" type="number" inputmode="numeric" value="15" min="15">
   <label for="ini">¿Cuándo entraste a trabajar?</label>
@@ -64,8 +56,8 @@ var pesos = function (n) { return n.toLocaleString('es-MX', { style: 'currency',
 $('modo').onchange = function () { $('cajaFecha').style.display = this.value === 'parcial' ? 'block' : 'none'; };
 function calcular() {
   $('err').textContent = '';
-  var sal = parseFloat($('sal').value), per = +$('per').value, dias = parseFloat($('dias').value) || 15;
-  if (!(sal > 0)) { $('err').textContent = 'Escribe tu sueldo.'; return; }
+  var sal = parseFloat($('sal').value), per = 1, dias = parseFloat($('dias').value) || 15;
+  if (!(sal > 0)) { $('err').textContent = 'Escribe tu salario diario.'; return; }
   if (dias < 15) dias = 15;
   var diario = sal / per, corresponden = dias;
   if ($('modo').value === 'parcial') {
