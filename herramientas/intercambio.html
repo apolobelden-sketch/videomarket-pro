@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorteo de Intercambio Navideño (Amigo Secreto) — gratis por WhatsApp</title>
+<meta name="description" content="Haz el sorteo de tu intercambio navideño o amigo secreto en segundos. Cada quien recibe su link por WhatsApp y nadie, ni el organizador, sabe a quién le tocó quién. Gratis, sin registro.">
+<meta property="og:title" content="🎁 Sorteo de Intercambio Navideño gratis">
+<meta property="og:description" content="Cada quien recibe su amigo secreto por WhatsApp. Sin registro.">
+<meta name="theme-color" content="#0f1020">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.persona{display:flex;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px dashed var(--bd)}
+.persona span{flex:1;font-weight:600}
+.persona a{width:auto;margin:0;padding:.55rem .8rem;font-size:.9rem}
+.persona.ok span{opacity:.5;text-decoration:line-through}
+.regalo{font-size:4rem;text-align:center;cursor:pointer;user-select:none}
+.secreto{font-size:2.2rem;font-weight:800;text-align:center;color:var(--au);margin:.5rem 0}
+</style>
+</head>
+<body data-herramienta="intercambio">
+<div class="wrap">
+<header class="top"><a href="./">🧰 Herramientas Gratis</a><small>Ediciones Guizar</small></header>
+
+<!-- MODO ORGANIZADOR -->
+<div id="org">
+  <h1>🎁 Sorteo de Intercambio Navideño</h1>
+  <p class="sub">Escribe los nombres, sortea y manda a cada quien su link por WhatsApp. Los resultados no se muestran en pantalla: cada quien ve solo el suyo.</p>
+  <div class="card">
+    <label for="grupo">Nombre del intercambio</label>
+    <input id="grupo" placeholder="Ej. Posada de la familia">
+    <label for="nombres">Participantes (uno por línea)</label>
+    <textarea id="nombres" placeholder="Ana&#10;Luis&#10;Mamá&#10;Tío Beto"></textarea>
+    <div class="fila">
+      <div><label for="monto">Monto del regalo</label><input id="monto" placeholder="Ej. $300"></div>
+      <div><label for="fecha">Fecha</label><input id="fecha" placeholder="Ej. 24 de dic"></div>
+    </div>
+    <button onclick="sortear()">🎲 Hacer el sorteo</button>
+    <p id="err" class="err"></p>
+  </div>
+  <div id="lista" class="card res">
+    <b>Listo. Manda a cada persona su link:</b>
+    <div id="personas"></div>
+    <p class="nota">Toca "Enviar" y elige el chat de esa persona. Si recargas o sorteas de nuevo, los links anteriores dejan de coincidir; usa solo los de este sorteo.</p>
+  </div>
+</div>
+
+<!-- MODO PARTICIPANTE -->
+<div id="ver" class="res">
+  <h1 id="vTitulo">🎄 Tu amigo secreto</h1>
+  <div class="card" style="text-align:center">
+    <p>Hola <b id="vNombre"></b>, toca el regalo para descubrir a quién le vas a regalar:</p>
+    <div class="regalo" id="caja" onclick="abrir()">🎁</div>
+    <div id="vRes" class="res">
+      <p>Te tocó regalarle a:</p>
+      <div class="secreto" id="vSecreto"></div>
+      <p id="vDatos" class="nota"></p>
+      <p class="nota">🤫 No se lo digas a nadie.</p>
+    </div>
+  </div>
+  <a class="btn" href="intercambio.html">Organizar mi propio intercambio</a>
+</div>
+
+<div class="card promo">🃏 ¿Buscas un juego para tu posada? Mira la <a href="../loteria-navidad/">Lotería Navideña</a>.</div>
+<footer>Hecho por <a href="../">Ediciones Guizar</a> · Herramientas gratis para México</footer>
+</div>
+<script src="comun.js"></script>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+function cod(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).split('').reverse().join('').replace(/=/g, ''); }
+function dec(s) { s = s.split('').reverse().join(''); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
+function mezclar(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function sortear() {
+  $('err').textContent = '';
+  var ns = $('nombres').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  var unicos = ns.filter(function (n, i) { return ns.map(function (x) { return x.toLowerCase(); }).indexOf(n.toLowerCase()) === i; });
+  if (unicos.length !== ns.length) { $('err').textContent = 'Hay nombres repetidos; agrega un apellido o inicial.'; return; }
+  if (ns.length < 3) { $('err').textContent = 'Se necesitan al menos 3 personas.'; return; }
+  // Ciclo único: cada quien regala al siguiente de una lista revuelta (nadie se toca a sí mismo)
+  var orden = mezclar(ns.slice()), base = location.href.split('#')[0];
+  var g = $('grupo').value.trim(), m = $('monto').value.trim(), f = $('fecha').value.trim();
+  var html = '';
+  ns.forEach(function (n) {
+    var i = orden.indexOf(n), a = orden[(i + 1) % orden.length];
+    var link = base + '#v=' + cod({ n: n, a: a, g: g, m: m, f: f });
+    var msg = '🎁 ' + (g || 'Intercambio navideño') + '\nHola ' + n + ', ya se hizo el sorteo. Abre tu link para ver a quién le regalas (es secreto):\n' + link;
+    html += '<div class="persona"><span>' + n.replace(/</g, '&lt;') + '</span><a class="btn wa" target="_blank" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" onclick="this.parentNode.classList.add(\'ok\');registrar(\'intercambio\',\'compartir\')">Enviar</a></div>';
+  });
+  $('personas').innerHTML = html;
+  $('lista').style.display = 'block';
+  $('lista').scrollIntoView({ behavior: 'smooth' });
+  registrar('intercambio', 'uso');
+}
+var datos = null;
+function abrir() {
+  $('caja').textContent = '🎉';
+  $('vRes').style.display = 'block';
+  registrar('intercambio-revelar', 'uso');
+}
+(function () {
+  var h = location.hash.match(/v=([^&]+)/);
+  if (!h) return;
+  try { datos = dec(h[1]); } catch (e) { return; }
+  $('org').style.display = 'none'; $('ver').style.display = 'block';
+  $('vNombre').textContent = datos.n;
+  $('vSecreto').textContent = datos.a;
+  if (datos.g) $('vTitulo').textContent = '🎄 ' + datos.g;
+  var d = []; if (datos.m) d.push('Monto: ' + datos.m); if (datos.f) d.push('Fecha: ' + datos.f);
+  $('vDatos').textContent = d.join(' · ');
+})();
+</script>
+</body>
+</html>

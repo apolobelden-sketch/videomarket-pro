@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Herramientas Gratis para México — Aguinaldo, Intercambio, Vacaciones</title>
+<meta name="description" content="Calculadora de aguinaldo 2026, sorteo de intercambio navideño por WhatsApp y calculadora de vacaciones. Gratis, sin registro, desde tu celular.">
+<meta property="og:title" content="🧰 Herramientas gratis para México">
+<meta name="theme-color" content="#0f1020">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.tool{display:block;text-decoration:none}
+.tool h2{font-size:1.2rem;margin-bottom:.2rem}
+.tool p{color:var(--mu);font-size:.93rem}
+.uso{display:inline-block;margin-top:.5rem;font-size:.8rem;font-weight:700;color:var(--ok)}
+</style>
+</head>
+<body data-herramienta="portada">
+<div class="wrap">
+<header class="top"><a href="./">🧰 Herramientas Gratis</a><small>Ediciones Guizar</small></header>
+<h1>Herramientas gratis para tu día a día</h1>
+<p class="sub">Sin registro, sin anuncios molestos, directo desde tu celular.</p>
+
+<a class="card tool" href="aguinaldo.html"><h2>💰 Calculadora de Aguinaldo 2026</h2><p>Completo o proporcional, con la parte exenta de ISR.</p><span class="uso" data-h="aguinaldo"></span></a>
+<a class="card tool" href="intercambio.html"><h2>🎁 Sorteo de Intercambio Navideño</h2><p>Amigo secreto: cada quien recibe su link por WhatsApp.</p><span class="uso" data-h="intercambio"></span></a>
+<a class="card tool" href="vacaciones.html"><h2>🏖️ Calculadora de Vacaciones</h2><p>Días por ley (Vacaciones Dignas) y prima vacacional.</p><span class="uso" data-h="vacaciones"></span></a>
+
+<button class="btn wa" onclick="compartirWA('portada','🧰 Herramientas gratis: calcula tu aguinaldo, haz el sorteo del intercambio y checa tus vacaciones: '+location.href)">Compartir por WhatsApp</button>
+<footer>Hecho por <a href="../">Ediciones Guizar</a></footer>
+</div>
+<script src="comun.js"></script>
+<script>
+conteos().then(function (filas) {
+  var t = {};
+  (filas || []).forEach(function (f) { if (f.evento === 'uso') t[f.herramienta] = (t[f.herramienta] || 0) + Number(f.total); });
+  document.querySelectorAll('.uso').forEach(function (el) {
+    var n = t[el.dataset.h] || 0;
+    if (n > 0) el.textContent = '✔ Usada ' + n.toLocaleString('es-MX') + (n === 1 ? ' vez' : ' veces');
+  });
+});
+</script>
+</body>
+</html>

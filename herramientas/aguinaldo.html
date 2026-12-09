@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calculadora de Aguinaldo 2026 México — gratis y al instante</title>
+<meta name="description" content="Calcula tu aguinaldo 2026 según la Ley Federal del Trabajo: completo o proporcional, con la parte exenta de ISR (30 UMA = $3,519.30). Gratis, sin registro.">
+<meta property="og:title" content="¿Cuánto te toca de aguinaldo? Calcúlalo en 10 segundos">
+<meta property="og:description" content="Calculadora gratis de aguinaldo 2026 (México). Completo o proporcional.">
+<meta name="theme-color" content="#0f1020">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-herramienta="aguinaldo">
+<div class="wrap">
+<header class="top"><a href="./">🧰 Herramientas Gratis</a><small>Ediciones Guizar</small></header>
+<h1>💰 Calculadora de Aguinaldo 2026</h1>
+<p class="sub">Según la Ley Federal del Trabajo: mínimo 15 días de salario, pagado antes del 20 de diciembre.</p>
+
+<div class="card">
+  <label for="sal">Tu sueldo</label>
+  <div class="fila">
+    <input id="sal" type="number" inputmode="decimal" placeholder="Ej. 4500" min="0">
+    <select id="per">
+      <option value="1">Diario</option>
+      <option value="7">Semanal</option>
+      <option value="15" selected>Quincenal</option>
+      <option value="30">Mensual</option>
+    </select>
+  </div>
+  <label for="dias">Días de aguinaldo que da tu empresa</label>
+  <input id="dias" type="number" inputmode="numeric" value="15" min="15">
+  <label for="ini">¿Cuándo entraste a trabajar?</label>
+  <select id="modo">
+    <option value="completo">Trabajé todo 2026 (desde el 1 de enero o antes)</option>
+    <option value="parcial">Entré durante 2026</option>
+  </select>
+  <div id="cajaFecha" style="display:none">
+    <label for="fecha">Fecha de ingreso</label>
+    <input id="fecha" type="date" min="2026-01-01" max="2026-12-31">
+  </div>
+  <button onclick="calcular()">Calcular mi aguinaldo</button>
+  <p id="err" class="err"></p>
+</div>
+
+<div id="res" class="card res">
+  <div>Tu aguinaldo bruto aproximado:</div>
+  <div class="big" id="total">$0</div>
+  <div class="lin"><span>Salario diario</span><b id="rDia"></b></div>
+  <div class="lin"><span>Días que te corresponden</span><b id="rDias"></b></div>
+  <div class="lin"><span>Parte exenta de ISR (30 UMA)</span><b id="rEx"></b></div>
+  <div class="lin"><span>Parte que puede pagar ISR</span><b id="rGr"></b></div>
+  <p class="nota">Cálculo informativo con UMA 2026 de $117.31 diarios (INEGI). La retención final de ISR depende de tu nómina. Si no te pagan antes del 20 de diciembre, puedes acudir gratis a PROFEDET.</p>
+  <button class="btn wa" onclick="compartirWA('aguinaldo','💰 Calcula cuánto te toca de aguinaldo este año, gratis y en 10 segundos: '+location.href)">Compartir por WhatsApp</button>
+</div>
+
+<div class="card promo">🎄 ¿Organizas la posada? Haz el sorteo del intercambio gratis en <a href="intercambio.html">Intercambio Navideño</a>.</div>
+<footer>Hecho por <a href="../">Ediciones Guizar</a> · Herramientas gratis para México</footer>
+</div>
+<script src="comun.js"></script>
+<script>
+var UMA = 117.31, EXENTO = UMA * 30;
+var $ = function (i) { return document.getElementById(i); };
+var pesos = function (n) { return n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }); };
+$('modo').onchange = function () { $('cajaFecha').style.display = this.value === 'parcial' ? 'block' : 'none'; };
+function calcular() {
+  $('err').textContent = '';
+  var sal = parseFloat($('sal').value), per = +$('per').value, dias = parseFloat($('dias').value) || 15;
+  if (!(sal > 0)) { $('err').textContent = 'Escribe tu sueldo.'; return; }
+  if (dias < 15) dias = 15;
+  var diario = sal / per, corresponden = dias;
+  if ($('modo').value === 'parcial') {
+    var f = $('fecha').value;
+    if (!f) { $('err').textContent = 'Elige tu fecha de ingreso.'; return; }
+    var ini = new Date(f + 'T00:00:00'), fin = new Date('2026-12-31T00:00:00');
+    var trab = Math.round((fin - ini) / 864e5) + 1;
+    if (trab < 1) { $('err').textContent = 'La fecha debe ser de 2026.'; return; }
+    corresponden = dias * trab / 365;
+  }
+  var total = diario * corresponden, ex = Math.min(total, EXENTO);
+  $('total').textContent = pesos(total);
+  $('rDia').textContent = pesos(diario);
+  $('rDias').textContent = corresponden.toFixed(2);
+  $('rEx').textContent = pesos(ex);
+  $('rGr').textContent = pesos(Math.max(0, total - EXENTO));
+  $('res').style.display = 'block';
+  $('res').scrollIntoView({ behavior: 'smooth' });
+  registrar('aguinaldo', 'uso');
+}
+</script>
+</body>
+</html>

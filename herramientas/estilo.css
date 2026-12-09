@@ -1,0 +1,28 @@
+:root{--bg:#0f1020;--sf:#181a30;--bd:#2a2d4a;--tx:#f5f5fa;--mu:#a3a6c2;--ac:#e63946;--ok:#2ec27e;--au:#ffc94d}
+@media(prefers-color-scheme:light){:root{--bg:#f7f5f0;--sf:#fff;--bd:#e5e0d5;--tx:#1b1b28;--mu:#5d5f75}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.55;padding:env(safe-area-inset-top) 0 0}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:1.2rem}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0 1rem}
+header.top a{text-decoration:none;font-weight:700;font-size:.95rem}
+header.top small{color:var(--mu)}
+h1{font-size:1.7rem;line-height:1.2;margin-bottom:.4rem}
+.sub{color:var(--mu);margin-bottom:1.2rem}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:1.1rem;margin-bottom:1rem}
+label{display:block;font-weight:600;font-size:.92rem;margin:.7rem 0 .3rem}
+input,select,textarea{width:100%;padding:.8rem;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:1rem;font-family:inherit}
+textarea{min-height:150px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+button,.btn{display:inline-block;width:100%;padding:.95rem;border:0;border-radius:12px;font-size:1.05rem;font-weight:700;cursor:pointer;background:var(--ac);color:#fff;margin-top:1rem;text-align:center;text-decoration:none}
+.btn.wa{background:#25d366}
+.btn.sec{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.res{display:none}
+.big{font-size:2.3rem;font-weight:800;color:var(--ok);margin:.3rem 0}
+.lin{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px dashed var(--bd);font-size:.95rem}
+.lin:last-child{border:0}
+.nota{font-size:.82rem;color:var(--mu);margin-top:.6rem}
+.promo{background:linear-gradient(135deg,#7b2cbf,#e63946);color:#fff;border:0}
+.promo a{color:#fff;font-weight:700}
+footer{text-align:center;color:var(--mu);font-size:.8rem;padding:1.5rem 0 2.5rem}
+.err{color:var(--ac);font-weight:600;margin-top:.5rem}

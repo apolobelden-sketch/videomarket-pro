@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calculadora de Vacaciones y Prima Vacacional — Vacaciones Dignas México</title>
+<meta name="description" content="¿Cuántos días de vacaciones te tocan? Calcula tus días según la reforma de Vacaciones Dignas (12 días desde el primer año) y tu prima vacacional. Gratis.">
+<meta property="og:title" content="¿Cuántos días de vacaciones te tocan por ley?">
+<meta name="theme-color" content="#0f1020">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-herramienta="vacaciones">
+<div class="wrap">
+<header class="top"><a href="./">🧰 Herramientas Gratis</a><small>Ediciones Guizar</small></header>
+<h1>🏖️ ¿Cuántas vacaciones te tocan?</h1>
+<p class="sub">Con la reforma de Vacaciones Dignas (Ley Federal del Trabajo, art. 76): mínimo 12 días desde el primer año.</p>
+
+<div class="card">
+  <label for="anios">Años cumplidos trabajando en tu empresa</label>
+  <input id="anios" type="number" inputmode="numeric" placeholder="Ej. 3" min="1" max="50">
+  <label for="sal">Sueldo diario (opcional, para la prima)</label>
+  <input id="sal" type="number" inputmode="decimal" placeholder="Ej. 300" min="0">
+  <label for="prima">Prima vacacional de tu empresa (%)</label>
+  <input id="prima" type="number" inputmode="numeric" value="25" min="25">
+  <button onclick="calcular()">Calcular</button>
+  <p id="err" class="err"></p>
+</div>
+
+<div id="res" class="card res">
+  <div>Te corresponden por ley:</div>
+  <div class="big" id="dias">0 días</div>
+  <div class="lin"><span>Pago de tus días de vacaciones</span><b id="rPago">—</b></div>
+  <div class="lin"><span>Prima vacacional</span><b id="rPrima">—</b></div>
+  <p class="nota">Tabla mínima legal: año 1 = 12 días, año 2 = 14, año 3 = 16, año 4 = 18, año 5 = 20; después suben 2 días cada 5 años. La prima vacacional mínima es del 25%. Cálculo informativo.</p>
+  <button class="btn wa" onclick="compartirWA('vacaciones','🏖️ Checa cuántos días de vacaciones te tocan por ley (y tu prima vacacional): '+location.href)">Compartir por WhatsApp</button>
+</div>
+
+<div class="card promo">💰 También calcula <a href="aguinaldo.html">tu aguinaldo 2026</a>.</div>
+<footer>Hecho por <a href="../">Ediciones Guizar</a> · Herramientas gratis para México</footer>
+</div>
+<script src="comun.js"></script>
+<script>
+var $ = function (i) { return document.getElementById(i); };
+var pesos = function (n) { return n.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' }); };
+function diasLey(a) {
+  if (a <= 5) return 10 + 2 * a;           // 12,14,16,18,20
+  return 20 + 2 * Math.ceil((a - 5) / 5); // 6-10:22, 11-15:24 ...
+}
+function calcular() {
+  $('err').textContent = '';
+  var a = parseInt($('anios').value, 10);
+  if (!(a >= 1)) { $('err').textContent = 'Escribe cuántos años llevas (mínimo 1).'; return; }
+  var d = diasLey(a), s = parseFloat($('sal').value), p = Math.max(25, parseFloat($('prima').value) || 25);
+  $('dias').textContent = d + ' días';
+  if (s > 0) { $('rPago').textContent = pesos(d * s); $('rPrima').textContent = pesos(d * s * p / 100); }
+  else { $('rPago').textContent = '—'; $('rPrima').textContent = '—'; }
+  $('res').style.display = 'block';
+  $('res').scrollIntoView({ behavior: 'smooth' });
+  registrar('vacaciones', 'uso');
+}
+</script>
+</body>
+</html>
