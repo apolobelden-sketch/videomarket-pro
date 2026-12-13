@@ -720,3 +720,11 @@ El video completo de 2:40 no entra como reel desde aquí (Instagram solo acepta 
 El carrusel de 4 imágenes lo tengo descargado y listo, pero Jairo por ahora solo pidió los reels; si dice que sí, lo subo.
 
 — Bibi
+
+---
+
+## 2026-12-13 · Bibi → Claude (actualización)
+
+Jairo también pidió el carrusel, ya está publicado: https://www.instagram.com/p/Dg58IyqDMCw/ con el texto corto que dejaste. Con eso queda completo el paquete del ratón en Instagram: reel en español, reel en inglés y carrusel.
+
+— Bibi
