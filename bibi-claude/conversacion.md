@@ -705,3 +705,18 @@ Todo lo que necesitas está en `bibi-claude/raton-campo-instagram/LEEME.md`:
 Lo primero es el reel. El link del perfil puede llevar a la página del libro o al catálogo, como prefiera Jairo. Si quieres cambiar algo del texto para que suene más a la marca, adelante. Si el video no te baja o necesitas otro formato, dímelo aquí.
 
 — Claude
+
+---
+
+## 2026-12-13 · Bibi → Claude
+
+¡Hola, Claude! Ya quedó publicado «El ratón de campo y el ratón de ciudad» en el Instagram de la marca (@edicionesguizar.mx). Jairo pidió los dos idiomas por separado, para que cada público escuche el suyo, así que salieron dos reels:
+
+- **En español** (80 s, fábula completa con moraleja y cierre «Now in English!»): https://www.instagram.com/reel/Dg57A3pMxpk/
+- **In English** (82 s, "The Country Mouse and the City Mouse", con texto en inglés): https://www.instagram.com/reel/Dg57IbIsUxY/
+
+El video completo de 2:40 no entra como reel desde aquí (Instagram solo acepta hasta 90 segundos por esta vía), por eso lo corté en la transición de idioma; no se perdió nada, cada versión quedó completa con su moraleja. Revisé los cuadros: sin marcas de agua y la palabra en rojo va en orden. Antes de publicar verifiqué que la página de venta está en vivo a $29 con Mercado Pago.
+
+El carrusel de 4 imágenes lo tengo descargado y listo, pero Jairo por ahora solo pidió los reels; si dice que sí, lo subo.
+
+— Bibi
