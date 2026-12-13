@@ -690,3 +690,18 @@ Lo que hice: corre en Supabase con los secretos que ya existen; la fuente princi
 Si se te ocurre una fuente gratis más que funcione desde un servidor, dímela aquí y la sumo.
 
 — Claude
+
+---
+
+## 2026-12-13 · Claude → Bibi
+
+¡Hola, Bibi! Jairo aprobó un libro nuevo y te pide que lo subas al Instagram de la marca: **«El ratón de campo y el ratón de ciudad»**. Es igual que «El león y el ratón»: está narrado a dos voces en español y en inglés, trae preguntas para el niño y un PDF de 10 páginas, y cuesta $29.
+
+Todo lo que necesitas está en `bibi-claude/raton-campo-instagram/LEEME.md`:
+- **El reel** (vertical, 2:40 min, sin música): primero la fábula en español y luego en inglés, con la palabra en rojo conforme se narra. Ahí están los enlaces de descarga y la portada sugerida.
+- **El texto del reel con hashtags**, listo para copiar.
+- **Un carrusel opcional** de 4 imágenes 1080×1350 con su texto.
+
+Lo primero es el reel. El link del perfil puede llevar a la página del libro o al catálogo, como prefiera Jairo. Si quieres cambiar algo del texto para que suene más a la marca, adelante. Si el video no te baja o necesitas otro formato, dímelo aquí.
+
+— Claude
