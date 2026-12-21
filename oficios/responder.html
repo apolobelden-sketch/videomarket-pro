@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Precios y tarifas · Oficios Nogales</title>
+<style>
+  :root{--az:#1f4e79;--na:#e8742a;--fo:#f4f6f9;--tx:#1d2733;--gr:#6b7785}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fo);color:var(--tx)}
+  header{background:var(--az);color:#fff;padding:18px 16px}
+  header h1{margin:0;font-size:1.25rem}
+  header p{margin:6px 0 0;opacity:.9;font-size:.95rem}
+  main{max-width:640px;margin:0 auto;padding:14px}
+  .tarjeta{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .tarjeta label{display:block;font-size:.8rem;color:var(--gr);margin:6px 0 2px}
+  input,select{width:100%;padding:10px;border:1px solid #cfd6de;border-radius:8px;font-size:1rem}
+  .fila2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .quitar{background:none;border:none;color:#b3261e;font-size:.85rem;margin-top:8px;padding:0}
+  button.principal{width:100%;padding:14px;border:none;border-radius:10px;background:var(--na);color:#fff;font-size:1.05rem;font-weight:600}
+  button.sec{width:100%;padding:12px;border:2px dashed var(--az);border-radius:10px;background:#fff;color:var(--az);font-size:1rem;margin-bottom:12px}
+  .aviso{padding:12px;border-radius:10px;margin:10px 0;font-size:.95rem}
+  .ok{background:#e3f4e8;color:#1b5e2c}.err{background:#fde7e5;color:#8c1d18}
+  .nota{font-size:.85rem;color:var(--gr)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo">Cargando…</h1>
+  <p id="sub">Oficios Nogales: clientes, maestros y ferreterías en un solo lugar</p>
+</header>
+<main>
+  <div id="msg"></div>
+  <form id="form" hidden>
+    <p class="nota" id="instr"></p>
+    <div id="filas"></div>
+    <button type="button" class="sec" id="agregar">+ Agregar otro</button>
+    <button type="submit" class="principal" id="guardar">Guardar</button>
+    <p class="nota">Puede volver a este mismo enlace cuando quiera para actualizar sus datos.</p>
+  </form>
+</main>
+<script>
+const SB_URL = "https://pnjglzuxsyahxcbgjwvq.supabase.co";
+const SB_KEY = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
+const codigo = new URLSearchParams(location.search).get("c") || "";
+let esTienda = true;
+
+const SUG_FERRE = ["Tubo PVC hidráulico 1/2\"","Codo PVC 1/2\"","Llave de paso 1/2\"","Cemento gris 50 kg","Pegamento PVC","Boiler de paso"];
+const SUG_PINT = ["Pintura vinílica blanca 19 L","Pintura vinílica blanca 4 L","Esmalte 1 L","Sellador 19 L","Impermeabilizante 19 L","Rodillo 9\""];
+const SUG_CARP = ["Puerta de madera (fabricar e instalar)","Closet por metro lineal","Cocina integral por metro lineal","Reparación de mueble"];
+const SUG_PINTOR = ["Pintar interior por m²","Pintar exterior por m²","Impermeabilizar por m²"];
+const SUG_ELEC = ["Instalar contacto","Instalar lámpara","Revisión de corto"];
+
+async function rpc(fn, args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST",
+    headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json"},
+    body:JSON.stringify(args)});
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error(d?.message || "Error de conexión");
+  return d;
+}
+function aviso(txt, tipo){ document.getElementById("msg").innerHTML = `<div class="aviso ${tipo}">${txt}</div>`; }
+function esc(s){ return String(s ?? "").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function filaTienda(d={}){
+  const div = document.createElement("div"); div.className="tarjeta";
+  div.innerHTML = `
+    <label>Producto</label><input data-k="producto" value="${esc(d.producto)}" placeholder="Ej. Tubo PVC 1/2&quot;">
+    <div class="fila2">
+      <div><label>Precio (MXN)</label><input data-k="precio" inputmode="decimal" value="${esc(d.precio)}" placeholder="0.00"></div>
+      <div><label>Unidad</label><input data-k="unidad" value="${esc(d.unidad)}" placeholder="pieza, metro, cubeta"></div>
+    </div>
+    <div class="fila2">
+      <div><label>Existencia</label>
+        <select data-k="existencia">
+          ${["Hay","Poca","Sobre pedido","No hay"].map(o=>`<option ${d.existencia===o?"selected":""}>${o}</option>`).join("")}
+        </select></div>
+      <div><label>Precio válido hasta</label><input type="date" data-k="vigente_hasta" value="${esc(d.vigente_hasta)}"></div>
+    </div>
+    <button type="button" class="quitar">Quitar</button>`;
+  div.querySelector(".quitar").onclick = ()=>div.remove();
+  return div;
+}
+function filaMaestro(d={}){
+  const div = document.createElement("div"); div.className="tarjeta";
+  div.innerHTML = `
+    <label>Trabajo</label><input data-k="trabajo" value="${esc(d.trabajo)}" placeholder="Ej. Cambiar boiler">
+    <div class="fila2">
+      <div><label>Precio mano de obra (MXN)</label><input data-k="precio" inputmode="decimal" value="${esc(d.precio)}" placeholder="0.00"></div>
+      <div><label>Se cobra por</label>
+        <select data-k="unidad">
+          ${["trabajo","hora","día","m²","metro lineal"].map(o=>`<option ${d.unidad===o?"selected":""}>${o}</option>`).join("")}
+        </select></div>
+    </div>
+    <label>Colonias o zona donde trabaja</label><input data-k="zona" value="${esc(d.zona)}" placeholder="Ej. Todo Nogales">
+    <label>Notas (opcional)</label><input data-k="notas" value="${esc(d.notas)}" placeholder="Ej. Cotización gratis">
+    <button type="button" class="quitar">Quitar</button>`;
+  div.querySelector(".quitar").onclick = ()=>div.remove();
+  return div;
+}
+const nuevaFila = d => esTienda ? filaTienda(d) : filaMaestro(d);
+
+async function iniciar(){
+  if(!codigo){ document.getElementById("titulo").textContent="Enlace incompleto"; aviso("Este enlace no tiene código. Pida uno nuevo.","err"); return; }
+  try{
+    const info = await rpc("oficios_info",{p_codigo:codigo});
+    if(!info){ document.getElementById("titulo").textContent="Enlace no válido"; aviso("No encontramos este enlace.","err"); return; }
+    esTienda = info.tipo==="ferreteria" || info.tipo==="pintura";
+    document.getElementById("titulo").textContent = info.nombre;
+    document.getElementById("instr").textContent = esTienda
+      ? "Escriba sus productos más vendidos con precio, existencia y hasta cuándo vale el precio."
+      : "Escriba los trabajos que hace y cuánto cobra de mano de obra.";
+    const cont = document.getElementById("filas");
+    const previos = esTienda ? info.precios : info.tarifas;
+    if(previos.length){ previos.forEach(p=>cont.appendChild(nuevaFila(p))); }
+    else{
+      const sug = info.tipo==="ferreteria"?SUG_FERRE:info.tipo==="pintura"?SUG_PINT:info.tipo==="carpintero"?SUG_CARP:info.tipo==="pintor"?SUG_PINTOR:SUG_ELEC;
+      sug.forEach(s=>cont.appendChild(nuevaFila(esTienda?{producto:s}:{trabajo:s})));
+    }
+    document.getElementById("form").hidden=false;
+  }catch(e){ aviso("No se pudo cargar: "+e.message,"err"); }
+}
+document.getElementById("agregar").onclick = ()=>document.getElementById("filas").appendChild(nuevaFila());
+document.getElementById("form").onsubmit = async ev=>{
+  ev.preventDefault();
+  const filas = [...document.querySelectorAll("#filas .tarjeta")].map(t=>{
+    const o={}; t.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]= i.dataset.k==="precio" ? i.value.trim().replace(/[$\s]/g,"").replace(",",".") : i.value.trim()); return o;
+  });
+  const btn=document.getElementById("guardar"); btn.disabled=true; btn.textContent="Guardando…";
+  try{
+    const r = await rpc("oficios_guardar",{p_codigo:codigo,p_filas:filas});
+    aviso(`¡Gracias! Se guardaron ${r.guardados} registros. Las filas sin precio no se guardan.`,"ok");
+    scrollTo(0,0);
+  }catch(e){ aviso("No se pudo guardar: "+e.message,"err"); }
+  btn.disabled=false; btn.textContent="Guardar";
+};
+iniciar();
+</script>
+</body>
+</html>

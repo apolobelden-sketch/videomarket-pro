@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · Oficios Nogales</title>
+<style>
+  :root{--az:#1f4e79;--ve:#25d366;--fo:#f4f6f9;--tx:#1d2733;--gr:#6b7785}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fo);color:var(--tx)}
+  header{background:var(--az);color:#fff;padding:16px}
+  header h1{margin:0;font-size:1.2rem}
+  .resumen{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .resumen span{background:rgba(255,255,255,.15);padding:6px 10px;border-radius:20px;font-size:.85rem}
+  main{max-width:640px;margin:0 auto;padding:12px}
+  h2{font-size:1rem;margin:18px 4px 8px;color:var(--az)}
+  .neg{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .neg .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .neg b{font-size:1rem}
+  .est{font-size:.75rem;padding:3px 8px;border-radius:12px;white-space:nowrap}
+  .pendiente{background:#eef1f4;color:#4a5562}.contactado{background:#fff3d6;color:#7a5600}.respondio{background:#e3f4e8;color:#1b5e2c}
+  .acc{display:flex;gap:8px;margin-top:10px}
+  .acc a{flex:1;text-align:center;padding:11px;border-radius:9px;text-decoration:none;font-weight:600;font-size:.95rem}
+  .wa{background:var(--ve);color:#fff}.ver{background:#eef1f4;color:var(--az)}
+  .info{font-size:.82rem;color:var(--gr);margin-top:4px}
+  .err{background:#fde7e5;color:#8c1d18;padding:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Oficios Nogales · Panel de contacto</h1>
+  <div class="resumen" id="resumen"></div>
+</header>
+<main id="main"><p>Cargando…</p></main>
+<script>
+const SB_URL = "https://pnjglzuxsyahxcbgjwvq.supabase.co";
+const SB_KEY = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
+const BASE = "https://apolobelden-sketch.github.io/videomarket-pro/oficios/responder.html?c=";
+const clave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+
+const MSG_TIENDA = l => `Buen día. Estoy armando una plataforma en Nogales que conecta a clientes con maestros (plomeros, carpinteros, pintores) y les compra el material a ferreterías locales. Nos gustaría mandarles pedidos. ¿Nos podrían compartir precios y existencias de sus productos más vendidos aquí? ${l} Los precios los pueden actualizar cuando quieran. ¡Gracias!`;
+const MSG_MAESTRO = l => `Buen día. Estoy armando una plataforma en Nogales que les manda trabajos a maestros de plomería, carpintería y pintura. ¿Le interesa recibir trabajos? Si sí, aquí puede poner su tarifa por tipo de trabajo y su zona: ${l} ¡Gracias!`;
+const GRUPOS = [["Ferreterías",["ferreteria"]],["Pinturas",["pintura"]],["Mano de obra",["carpintero","pintor","plomero","electricista"]]];
+const ETQ = {pendiente:"Sin enviar",contactado:"Enviado",respondio:"Respondió ✓",no_interesado:"No le interesa"};
+
+async function rpc(fn,args){
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",
+    headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(args)});
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error(d?.message||"Error");
+  return d;
+}
+function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+async function cargar(){
+  const main = document.getElementById("main");
+  try{
+    const lista = await rpc("oficios_panel",{p_clave:clave});
+    const cnt = e => lista.filter(n=>n.estado===e).length;
+    document.getElementById("resumen").innerHTML =
+      `<span>${lista.length} negocios</span><span>${cnt("contactado")} enviados</span><span>${cnt("respondio")} respondieron</span>`;
+    main.innerHTML = "";
+    for(const [titulo,tipos] of GRUPOS){
+      const g = lista.filter(n=>tipos.includes(n.tipo)); if(!g.length) continue;
+      main.insertAdjacentHTML("beforeend",`<h2>${titulo}</h2>`);
+      for(const n of g){
+        const link = BASE + n.codigo;
+        const tienda = n.tipo==="ferreteria"||n.tipo==="pintura";
+        const wa = `https://wa.me/${n.telefono}?text=${encodeURIComponent((tienda?MSG_TIENDA:MSG_MAESTRO)(link))}`;
+        const datos = tienda ? `${n.precios} productos con precio` : `${n.tarifas} tarifas`;
+        main.insertAdjacentHTML("beforeend",`
+          <div class="neg">
+            <div class="top"><b>${esc(n.nombre)}</b><span class="est ${n.estado}">${ETQ[n.estado]||n.estado}</span></div>
+            <div class="info">${n.telefono.replace(/^52/,"+52 ")} · ${datos}</div>
+            <div class="acc">
+              <a class="wa" href="${wa}" target="_blank" data-id="${n.id}">Enviar WhatsApp</a>
+              <a class="ver" href="${link}" target="_blank">Ver formulario</a>
+            </div>
+          </div>`);
+      }
+    }
+    main.querySelectorAll("a.wa").forEach(a=>a.addEventListener("click",()=>{
+      rpc("oficios_marcar",{p_clave:clave,p_id:Number(a.dataset.id)}).catch(()=>{});
+    }));
+  }catch(e){ main.innerHTML = `<div class="err">No se pudo abrir el panel: ${esc(e.message)}. Revisa que el enlace esté completo.</div>`; }
+}
+cargar();
+</script>
+</body>
+</html>
