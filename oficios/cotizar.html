@@ -61,6 +61,7 @@ async function rpc(fn,a){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{meth
   const d=await r.json().catch(()=>null); if(!r.ok) throw new Error(d?.message||"Error de conexión"); return d;}
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pesos=n=>"$"+Number(n).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pesos0=n=>"$"+Math.round(n).toLocaleString("es-MX");
 const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
 const cant=d=>d.unidad==="trabajo"?(Number(d.cantidad)===1?"":` × ${Number(d.cantidad)}`):`, ${Number(d.cantidad)} ${d.unidad==="metro lineal"?"metros lineales":d.unidad}`;
 const OFI={pintor:"Pintura",plomero:"Plomería",electricista:"Electricidad",carpintero:"Carpintería"};
@@ -92,7 +93,18 @@ async function mostrar(f){
   $("h").textContent="Tu cotización #"+d.folio; $("p").textContent=d.trabajo+cant(d);
   const items=d.items.map(i=>`<div class="ren"><span>${Number(i.piezas)} × ${esc(i.nombre)}</span><span>${i.subtotal!=null?pesos(i.subtotal):""}</span></div>`).join("");
   let h="";
-  if(d.estado==="esperando") h=`<div class="av es"><b>Estamos pidiendo tu precio.</b> Te avisamos por WhatsApp cuando esté. También puedes guardar este enlace y volver a abrirlo.</div>`;
+  if(d.estado==="esperando"&&d.estimado){
+    const e=d.estimado, r=(a,b)=>Number(a)===Number(b)?pesos0(a):`${pesos0(a)} a ${pesos0(b)}`;
+    h=`<div class="caja"><b>Precio estimado</b>
+      ${e.items.map(i=>`<div class="ren"><span>${Number(i.piezas)} × ${esc(i.nombre)}<br><a class="nota" href="${esc(i.url)}" target="_blank" rel="noopener">Ver en ${esc(i.tienda)}</a></span><span>${pesos0(i.subtotal)}</span></div>`).join("")}
+      ${e.material_real?`<div class="ren"><span>Material</span><span>${pesos0(e.material)}</span></div>`:""}
+      <div class="ren"><span>Mano de obra</span><span>${r(e.mano_min,e.mano_max)}</span></div>
+      ${Number(e.servicio_max)>0?`<div class="ren"><span>Servicio</span><span>${r(e.servicio_min,e.servicio_max)}</span></div>`:""}
+      <div class="ren tot" style="flex-wrap:wrap"><span>Total</span><span>${r(e.total_min,e.total_max)}</span></div></div>
+      <div class="av es"><b>Todavía no es el precio final.</b> Falta que lo confirme ${e.mano_real?"la tienda":"un maestro de Nogales"}. Te avisamos por WhatsApp y entonces decides si aceptas.</div>
+      <p class="nota">${e.fuente?`Mano de obra: precios comunes en México (${esc(e.fuente)}).`:""} ${e.items.length?"Material: precio publicado en línea al 21 de diciembre de 2026; puede cambiar.":""}${d.a_medida&&!e.mano_real?" El material va aparte.":""}</p>`;
+  }
+  else if(d.estado==="esperando") h=`<div class="av es"><b>Estamos pidiendo tu precio.</b> Te avisamos por WhatsApp cuando esté. También puedes guardar este enlace y volver a abrirlo.</div>`;
   else if(d.estado==="cancelada") h=`<div class="av err">Esta solicitud se canceló.</div>`;
   else{
     if(d.estado!=="cotizada") h+=`<div class="av ok"><b>Cotización aceptada.</b> ${d.estado==="confirmada"?esc(d.maestro)+" ya confirmó tu trabajo.":"Tu maestro es "+esc(d.maestro)+"."} Te escribimos por WhatsApp para acordar fecha y pago.</div>`;

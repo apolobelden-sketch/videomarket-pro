@@ -31,6 +31,7 @@
   .esperando{background:#fff3d6;color:#7a5600}.cotizada{background:#e2edf9;color:#174a7c}.aceptada,.confirmada{background:#e3f4e8;color:#1b5e2c}.cancelada{background:#eef1f4;color:#4a5562}
   .acc.col{flex-direction:column}.acc button{padding:9px;border:0;background:none;color:#b3261e;font-size:.85rem}
   .wa{background:#0b7a3e}
+  .nota2{background:#f4f6f9;border-radius:10px;padding:10px;margin-top:10px}.nota2 select{width:100%;padding:10px;font-size:1rem;border:1px solid #cfd6de;border-radius:8px;margin-top:6px;background:#fff}
   .ajuste{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ajuste input{width:80px;padding:9px;font-size:1rem;border:1px solid #cfd6de;border-radius:8px}
   .ajuste button{padding:10px 14px;border:0;border-radius:8px;background:var(--az);color:#fff;font-weight:600}
 </style>
@@ -93,6 +94,18 @@ function acciones(s){
   }
   return b.join("");
 }
+function anotar(s){
+  if(s.estado!=="esperando"&&s.estado!=="cotizada") return "";
+  const tipo = s.oficio==="pintor" ? "pintura" : "ferreteria", mat = !s.a_medida && Number(s.material)!==0 || s.material==null;
+  const g = negocios.filter(n=>n.tipo===s.oficio || (mat && n.tipo===tipo));
+  if(!g.length) return "";
+  const nombre = n => n.nombre + (n.tipo===s.oficio ? (s.a_medida?" (todo incluido)":" (mano de obra)") : " (material)");
+  const m = g.filter(n=>n.tipo===s.oficio);
+  return `<div class="nota2"><b>¿Ya te dieron precio?</b><div class="info">Anota solo lo que el negocio te dijo.</div>
+    <select data-n="${s.id}" aria-label="Negocio">${g.map(n=>`<option value="${n.codigo}">${esc(nombre(n))}</option>`).join("")}</select>
+    <div class="ajuste" style="margin-top:8px"><input data-m="${s.id}" style="flex:1;width:auto" inputmode="decimal" placeholder="Precio total" aria-label="Precio total"><button data-g="${s.id}" data-r="${s.ref}">Guardar</button></div><div class="info" data-o="${s.id}"></div></div>
+    ${s.estado==="esperando"&&s.mano_obra==null?`<div class="acc col">${m.map(n=>`<a class="ver" href="tel:+${n.telefono}">Llamar a ${esc(n.nombre)}</a>`).join("")}</div>`:""}`;
+}
 async function cargarSol(){
   const el = document.getElementById("sol");
   try{
@@ -105,11 +118,17 @@ async function cargarSol(){
         <div class="info">${esc(s.cliente)} · ${esc(s.colonia)} · ${Number(s.cantidad)} ${esc(s.unidad)}</div>
         ${s.descripcion?`<div class="info">${esc(s.descripcion)}</div>`:""}
         ${s.total!=null?`<div style="margin-top:6px"><b>${pesos(s.total)}</b> <span class="info">· para ti ${pesos(s.servicio)}</span></div>`:""}
+        ${s.estimado?`<div class="info" style="margin-top:6px">Estimado para el cliente: <b>${pesos(s.estimado.total_min)} a ${pesos(s.estimado.total_max)}</b></div>`:""}
+        ${anotar(s)}
         <div class="acc col">${acciones(s)}${s.estado==="cancelada"?"":`<button data-c="${s.id}">Cancelar solicitud</button>`}</div></div>`).join("");
     document.getElementById("gpct").onclick = async()=>{
       const o=document.getElementById("okpct");
       try{ await rpc("oficios_ajustar",{p_clave:clave,p_pct:Number(document.getElementById("pct").value)}); o.textContent="Guardado ✓"; }catch(e){ o.textContent=e.message; }
     };
+    el.querySelectorAll("[data-g]").forEach(b=>b.onclick=async()=>{
+      const i=b.dataset.g, q=k=>el.querySelector(`[data-${k}="${i}"]`), v=parseFloat(q("m").value.replace(/[$,\s]/g,""));
+      try{ await rpc("oficios_ofertar",{p_codigo:q("n").value,p_ref:b.dataset.r,p_monto:isNaN(v)?null:v,p_nota:"Anotado en el panel"}); cargarSol(); }catch(e){ q("o").textContent=e.message; }
+    });
     el.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{
       if(!confirm("¿Cancelar la solicitud #"+b.dataset.c+"?")) return;
       try{ await rpc("oficios_cancelar",{p_clave:clave,p_id:Number(b.dataset.c)}); cargarSol(); }catch(e){ alert(e.message); }
