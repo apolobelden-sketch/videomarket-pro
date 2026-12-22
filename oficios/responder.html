@@ -45,10 +45,11 @@ const SB_KEY = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
 const codigo = new URLSearchParams(location.search).get("c") || "";
 let esTienda = true;
 
-const SUG_FERRE = ["Tubo PVC hidráulico 1/2\"","Codo PVC 1/2\"","Llave de paso 1/2\"","Cemento gris 50 kg","Pegamento PVC","Boiler de paso"];
+const SUG_FERRE = ["Tubo PVC hidráulico 1/2\"","Codo PVC 1/2\"","Llave de paso 1/2\"","Cemento gris 50 kg","Pegamento PVC","Boiler de paso","Contacto doble"];
 const SUG_PINT = ["Pintura vinílica blanca 19 L","Pintura vinílica blanca 4 L","Esmalte 1 L","Sellador 19 L","Impermeabilizante 19 L","Rodillo 9\""];
 const SUG_CARP = ["Puerta de madera (fabricar e instalar)","Closet por metro lineal","Cocina integral por metro lineal","Reparación de mueble"];
 const SUG_PINTOR = ["Pintar interior por m²","Pintar exterior por m²","Impermeabilizar por m²"];
+const SUG_PLOM = ["Cambiar llave de paso","Cambiar boiler","Destapar drenaje"];
 const SUG_ELEC = ["Instalar contacto","Instalar lámpara","Revisión de corto"];
 
 async function rpc(fn, args){
@@ -114,8 +115,8 @@ async function iniciar(){
     const previos = esTienda ? info.precios : info.tarifas;
     if(previos.length){ previos.forEach(p=>cont.appendChild(nuevaFila(p))); }
     else{
-      const sug = info.tipo==="ferreteria"?SUG_FERRE:info.tipo==="pintura"?SUG_PINT:info.tipo==="carpintero"?SUG_CARP:info.tipo==="pintor"?SUG_PINTOR:SUG_ELEC;
-      sug.forEach(s=>cont.appendChild(nuevaFila(esTienda?{producto:s}:{trabajo:s})));
+      const sug = info.tipo==="ferreteria"?SUG_FERRE:info.tipo==="pintura"?SUG_PINT:info.tipo==="carpintero"?SUG_CARP:info.tipo==="pintor"?SUG_PINTOR:info.tipo==="plomero"?SUG_PLOM:SUG_ELEC;
+      sug.forEach(s=>cont.appendChild(nuevaFila(esTienda?{producto:s}:{trabajo:s,unidad:/m²/.test(s)?"m²":/metro lineal/.test(s)?"metro lineal":"trabajo"})));
     }
     document.getElementById("form").hidden=false;
   }catch(e){ aviso("No se pudo cargar: "+e.message,"err"); }

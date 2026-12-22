@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Pedido · Oficios Nogales</title>
+<style>
+  :root{--az:#1f4e79;--na:#c2520f;--fo:#f4f6f9;--tx:#1d2733;--gr:#566270}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fo);color:var(--tx);line-height:1.4}
+  header{background:var(--az);color:#fff;padding:20px 16px}
+  header div{max-width:608px;margin:0 auto}header h1{margin:0;font-size:1.35rem}header p{margin:6px 0 0}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  h2{font-size:1.05rem;margin:22px 0 10px}
+  label{display:block;font-size:.9rem;font-weight:600;margin:14px 0 4px}
+  input,select,textarea{width:100%;padding:12px;border:1px solid #aab4bf;border-radius:8px;font:inherit;background:#fff;color:inherit}
+  .ofi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ofi button{padding:16px 8px;border:2px solid #cfd6de;border-radius:10px;background:#fff;font:inherit;font-weight:600;color:var(--tx)}
+  .ofi button[aria-pressed=true]{border-color:var(--az);background:#e2edf9}
+  .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pri{width:100%;padding:15px;border:0;border-radius:10px;background:var(--na);color:#fff;font:inherit;font-size:1.05rem;font-weight:600;margin-top:18px}
+  .pri:disabled{opacity:.6}
+  .caja{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px}
+  .ren{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e6eaee}
+  .ren span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tot{font-size:1.35rem;font-weight:700;border:0;padding-top:14px}
+  .nota{font-size:.88rem;color:var(--gr)}
+  .av{padding:12px;border-radius:10px;margin:12px 0}.ok{background:#e3f4e8;color:#1b5e2c}.err{background:#fde7e5;color:#8c1d18}.es{background:#fff3d6;color:#6b4b00}
+  details{margin-top:8px}summary{color:var(--az);font-weight:600;padding:6px 0}
+</style>
+</head>
+<body>
+<header><div><h1 id="h">Cargando…</h1><p id="p"></p></div></header>
+<main id="m"></main>
+<script>
+const SB_URL="https://pnjglzuxsyahxcbgjwvq.supabase.co",SB_KEY="sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
+async function rpc(fn,a){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(a||{})});
+  const d=await r.json().catch(()=>null); if(!r.ok) throw new Error(d?.message||"Error de conexión"); return d;}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pesos=n=>"$"+Number(n).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
+const cant=d=>d.unidad==="trabajo"?(Number(d.cantidad)===1?"":` × ${Number(d.cantidad)}`):`, ${Number(d.cantidad)} ${d.unidad==="metro lineal"?"metros lineales":d.unidad}`;
+const A={p_codigo:Q.get("c")||"",p_ref:Q.get("s")||""};
+async function ver(msg){
+  let d; try{d=await rpc("oficios_pedido",A);}catch(e){$("h").textContent="No se pudo abrir";$("m").innerHTML=`<div class="av err">${esc(e.message)}</div>`;return;}
+  if(!d){$("h").textContent="Enlace no válido";return;}
+  $("h").textContent=d.tienda?"Pedido de material #"+d.folio:d.trabajo+cant(d); $("p").textContent=d.negocio;
+  const lista=d.lista.map(i=>`<div class="ren"><span>${esc(i.nombre)}</span><span>${Number(i.piezas)} pza</span></div>`).join("");
+  let h=(msg?`<div class="av ok">${msg}</div>`:"")+`<div class="caja">`+(d.tienda?lista||"Este trabajo no lleva material.":
+    `<div class="ren"><span>Colonia</span><span>${esc(d.colonia)}</span></div>${d.nota?`<p>${esc(d.nota)}</p>`:""}${d.descripcion?`<p>${esc(d.descripcion)}</p>`:""}${lista?`<p class="nota">El material se compra aparte:</p>${lista}`:""}`)+`</div>`;
+  if(d.elegido){
+    h+=`<div class="caja"><div class="ren tot"><span>${d.tienda?"Total del material":"Su pago"}</span><span>${pesos(d.pago)}</span></div>`;
+    if(d.cliente) h+=`<div class="ren"><span>Cliente</span><span>${esc(d.cliente.nombre)}</span></div><div class="ren"><span>Teléfono</span><span><a href="tel:+${esc(d.cliente.telefono)}">${esc(d.cliente.telefono.slice(2))}</a></span></div>${d.cliente.direccion?`<p>${esc(d.cliente.direccion)}</p>`:""}`;
+    h+=`</div>`+(d.tienda?`<p class="nota">Confírmenos por WhatsApp si tienen todo el material.</p>`:d.estado==="aceptada"?`<div id="e"></div><button class="pri" id="cf">Confirmo que hago el trabajo</button>`:`<div class="av ok">Trabajo confirmado.</div>`);
+  }else if(d.estado==="esperando"||d.estado==="cotizada"){
+    if(!d.tienda||lista) h+=`<form id="f"><label for="mo">${d.tienda?"Precio total de la lista (MXN)":d.a_medida?"Precio total, con material incluido (MXN)":"Precio total de mano de obra (MXN)"}</label><input id="mo" inputmode="decimal" value="${d.mi_oferta??""}">
+      <label for="no">Nota (opcional)</label><input id="no" maxlength="300"><div id="e"></div><button class="pri">${d.mi_oferta?"Cambiar precio":"Enviar precio"}</button></form>`;
+  }else h+=`<div class="av es">Este trabajo ya no está disponible.</div>`;
+  $("m").innerHTML=h;
+  const err=e=>$("e").innerHTML=`<div class="av err" role="alert">${esc(e.message)}</div>`;
+  if($("f")) $("f").onsubmit=async ev=>{ev.preventDefault();try{const v=parseFloat($("mo").value.replace(/[$,\s]/g,""));await rpc("oficios_ofertar",{...A,p_monto:isNaN(v)?null:v,p_nota:$("no").value});ver("Precio recibido. Si el cliente acepta, le avisamos por WhatsApp.");}catch(e){err(e);}};
+  if($("cf")) $("cf").onclick=async()=>{try{await rpc("oficios_confirmar",A);ver("Gracias. Ya quedó confirmado.");}catch(e){err(e);}};
+}
+ver();
+</script>
+</body>
+</html>

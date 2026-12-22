@@ -25,19 +25,31 @@
   .wa{background:var(--ve);color:#fff}.ver{background:#eef1f4;color:var(--az)}
   .info{font-size:.82rem;color:var(--gr);margin-top:4px}
   .err{background:#fde7e5;color:#8c1d18;padding:12px;border-radius:10px}
+  .tabs{display:flex;gap:8px;margin-top:12px}
+  .tabs button{flex:1;padding:11px;border:0;border-radius:9px;background:rgba(255,255,255,.15);color:#fff;font-size:.95rem;font-weight:600}
+  .tabs button.on{background:#fff;color:var(--az)}
+  .esperando{background:#fff3d6;color:#7a5600}.cotizada{background:#e2edf9;color:#174a7c}.aceptada,.confirmada{background:#e3f4e8;color:#1b5e2c}.cancelada{background:#eef1f4;color:#4a5562}
+  .acc.col{flex-direction:column}.acc button{padding:9px;border:0;background:none;color:#b3261e;font-size:.85rem}
+  .wa{background:#0b7a3e}
+  .ajuste{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ajuste input{width:80px;padding:9px;font-size:1rem;border:1px solid #cfd6de;border-radius:8px}
+  .ajuste button{padding:10px 14px;border:0;border-radius:8px;background:var(--az);color:#fff;font-weight:600}
 </style>
 </head>
 <body>
 <header>
-  <h1>Oficios Nogales · Panel de contacto</h1>
+  <h1>Oficios Nogales · Panel</h1>
   <div class="resumen" id="resumen"></div>
+  <div class="tabs"><button id="tSol" class="on">Solicitudes</button><button id="tNeg">Negocios</button></div>
 </header>
-<main id="main"><p>Cargando…</p></main>
+<main id="sol"><p>Cargando…</p></main>
+<main id="main" hidden><p>Cargando…</p></main>
 <script>
 const SB_URL = "https://pnjglzuxsyahxcbgjwvq.supabase.co";
 const SB_KEY = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
 const BASE = "https://apolobelden-sketch.github.io/videomarket-pro/oficios/responder.html?c=";
-const clave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+const RAIZ = "https://apolobelden-sketch.github.io/videomarket-pro/oficios/";
+let clave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+try{ if(clave) localStorage.setItem("oficios_k",clave); else clave = localStorage.getItem("oficios_k") || ""; }catch(e){}
 
 const MSG_TIENDA = l => `Buen día. Estoy armando una plataforma en Nogales que conecta a clientes con maestros (plomeros, carpinteros, pintores) y les compra el material a ferreterías locales. Nos gustaría mandarles pedidos. ¿Nos podrían compartir precios y existencias de sus productos más vendidos aquí? ${l} Los precios los pueden actualizar cuando quieran. ¡Gracias!`;
 const MSG_MAESTRO = l => `Buen día. Estoy armando una plataforma en Nogales que les manda trabajos a maestros de plomería, carpintería y pintura. ¿Le interesa recibir trabajos? Si sí, aquí puede poner su tarifa por tipo de trabajo y su zona: ${l} ¡Gracias!`;
@@ -53,10 +65,66 @@ async function rpc(fn,args){
 }
 function esc(s){ return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
+let negocios = [];
+const wa = (tel,txt) => `https://wa.me/${tel}?text=${encodeURIComponent(txt)}`;
+const pesos = n => "$"+Number(n).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const EST = {esperando:"Faltan precios",cotizada:"Con total",aceptada:"Aceptada",confirmada:"Maestro confirmó",cancelada:"Cancelada"};
+function boton(tel,txt,etq){ return `<a class="wa" target="_blank" href="${esc(wa(tel,txt))}">${esc(etq)}</a>`; }
+
+function acciones(s){
+  const link = n => `${RAIZ}pedido.html?c=${n.codigo}&s=${s.ref}`, b=[], de = id => negocios.find(n=>n.id===id);
+  const que = `${s.trabajo} (${Number(s.cantidad)} ${s.unidad}) en ${s.colonia}`;
+  if(s.estado==="esperando"){
+    if(s.mano_obra==null){
+      const g = negocios.filter(n=>n.tipo===s.oficio);
+      g.forEach(n=>b.push(boton(n.telefono,`Buen día. Tengo un cliente que necesita: ${que}. ¿En cuánto lo haría? Aquí ve los detalles y pone su precio: ${link(n)}`,`Pedir precio a ${n.nombre}`)));
+    }
+    if(s.material==null){
+      const tipo = s.oficio==="pintor" ? "pintura" : "ferreteria";
+      negocios.filter(n=>n.tipo===tipo).forEach(n=>b.push(boton(n.telefono,`Buen día. Necesito precio de material para un trabajo en Nogales. Aquí está la lista y ahí mismo pone el precio: ${link(n)}`,`Pedir material a ${n.nombre}`)));
+    }
+  }
+  if(s.estado==="cotizada") b.push(boton(s.telefono,`Hola ${s.cliente}, ya está su cotización de ${s.trabajo}: ${pesos(s.total)}. Aquí ve el detalle y la puede aceptar: ${RAIZ}cotizar.html?f=${s.token}`,"Mandar cotización al cliente"));
+  if(s.estado==="aceptada"||s.estado==="confirmada"){
+    const m=de(s.maestro_id), t=de(s.tienda_id);
+    if(m) b.push(boton(m.telefono,`Buen día. El cliente aceptó el trabajo: ${que}. Aquí están los datos y ahí lo confirma: ${link(m)}`,`Mandar orden a ${m.nombre}`));
+    if(t) b.push(boton(t.telefono,`Buen día. Quiero hacer un pedido de material. Aquí está la lista: ${link(t)}`,`Mandar pedido a ${t.nombre}`));
+    b.push(boton(s.telefono,`Hola ${s.cliente}, le escribo por su trabajo de ${s.trabajo} para acordar fecha y pago.`,"Escribir al cliente"));
+  }
+  return b.join("");
+}
+async function cargarSol(){
+  const el = document.getElementById("sol");
+  try{
+    const d = await rpc("oficios_panel_solicitudes",{p_clave:clave});
+    el.innerHTML = `<div class="neg"><b>Tu ganancia por trabajo</b><div class="info">Se suma al total y el cliente la ve como "Servicio". Solo cambia cotizaciones nuevas.</div>
+      <div class="ajuste acc"><input id="pct" type="number" min="0" max="50" step="1" inputmode="decimal" aria-label="Porcentaje" value="${Number(d.ganancia)}"> % <button id="gpct" style="color:#fff;background:#1f4e79;font-size:.95rem">Guardar</button><span id="okpct" class="info"></span></div></div>
+      <div class="acc" style="margin:0 0 12px"><a class="ver" style="background:#fff" target="_blank" href="${RAIZ}cotizar.html">Abrir página del cliente</a></div>` +
+      (d.solicitudes.length ? "" : `<p class="info">Todavía no hay solicitudes. Cuando un cliente pida un trabajo aparece aquí.</p>`) +
+      d.solicitudes.map(s=>`<div class="neg"><div class="top"><b>#${s.id} ${esc(s.trabajo)}</b><span class="est ${s.estado}">${EST[s.estado]}</span></div>
+        <div class="info">${esc(s.cliente)} · ${esc(s.colonia)} · ${Number(s.cantidad)} ${esc(s.unidad)}</div>
+        ${s.descripcion?`<div class="info">${esc(s.descripcion)}</div>`:""}
+        ${s.total!=null?`<div style="margin-top:6px"><b>${pesos(s.total)}</b> <span class="info">· para ti ${pesos(s.servicio)}</span></div>`:""}
+        <div class="acc col">${acciones(s)}${s.estado==="cancelada"?"":`<button data-c="${s.id}">Cancelar solicitud</button>`}</div></div>`).join("");
+    document.getElementById("gpct").onclick = async()=>{
+      const o=document.getElementById("okpct");
+      try{ await rpc("oficios_ajustar",{p_clave:clave,p_pct:Number(document.getElementById("pct").value)}); o.textContent="Guardado ✓"; }catch(e){ o.textContent=e.message; }
+    };
+    el.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("¿Cancelar la solicitud #"+b.dataset.c+"?")) return;
+      try{ await rpc("oficios_cancelar",{p_clave:clave,p_id:Number(b.dataset.c)}); cargarSol(); }catch(e){ alert(e.message); }
+    });
+  }catch(e){ el.innerHTML = `<div class="err">No se pudo abrir el panel: ${esc(e.message)}. Revisa que el enlace esté completo.</div>`; }
+}
+function ver(sol){ document.getElementById("sol").hidden=!sol; document.getElementById("main").hidden=sol;
+  document.getElementById("tSol").classList.toggle("on",sol); document.getElementById("tNeg").classList.toggle("on",!sol); }
+document.getElementById("tSol").onclick=()=>ver(true); document.getElementById("tNeg").onclick=()=>ver(false);
+
 async function cargar(){
   const main = document.getElementById("main");
   try{
     const lista = await rpc("oficios_panel",{p_clave:clave});
+    negocios = lista;
     const cnt = e => lista.filter(n=>n.estado===e).length;
     document.getElementById("resumen").innerHTML =
       `<span>${lista.length} negocios</span><span>${cnt("contactado")} enviados</span><span>${cnt("respondio")} respondieron</span>`;
@@ -85,7 +153,7 @@ async function cargar(){
     }));
   }catch(e){ main.innerHTML = `<div class="err">No se pudo abrir el panel: ${esc(e.message)}. Revisa que el enlace esté completo.</div>`; }
 }
-cargar();
+cargar().then(cargarSol);
 </script>
 </body>
 </html>

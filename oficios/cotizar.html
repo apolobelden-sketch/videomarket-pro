@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cotiza tu trabajo · Oficios Nogales</title>
+<style>
+  :root{--az:#1f4e79;--na:#c2520f;--fo:#f4f6f9;--tx:#1d2733;--gr:#566270}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--fo);color:var(--tx);line-height:1.4}
+  header{background:var(--az);color:#fff;padding:20px 16px}
+  header div{max-width:608px;margin:0 auto}header h1{margin:0;font-size:1.35rem}header p{margin:6px 0 0}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  h2{font-size:1.05rem;margin:22px 0 10px}
+  label{display:block;font-size:.9rem;font-weight:600;margin:14px 0 4px}
+  input,select,textarea{width:100%;padding:12px;border:1px solid #aab4bf;border-radius:8px;font:inherit;background:#fff;color:inherit}
+  .ofi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ofi button{padding:16px 8px;border:2px solid #cfd6de;border-radius:10px;background:#fff;font:inherit;font-weight:600;color:var(--tx)}
+  .ofi button[aria-pressed=true]{border-color:var(--az);background:#e2edf9}
+  .tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pri{width:100%;padding:15px;border:0;border-radius:10px;background:var(--na);color:#fff;font:inherit;font-size:1.05rem;font-weight:600;margin-top:18px}
+  .pri:disabled{opacity:.6}
+  .caja{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px}
+  .ren{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e6eaee}
+  .ren span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tot{font-size:1.35rem;font-weight:700;border:0;padding-top:14px}
+  .nota{font-size:.88rem;color:var(--gr)}
+  .av{padding:12px;border-radius:10px;margin:12px 0}.ok{background:#e3f4e8;color:#1b5e2c}.err{background:#fde7e5;color:#8c1d18}.es{background:#fff3d6;color:#6b4b00}
+  details{margin-top:8px}summary{color:var(--az);font-weight:600;padding:6px 0}
+</style>
+</head>
+<body>
+<header><div><h1 id="h">Cotiza tu trabajo en Nogales</h1><p id="p">Un solo total: material y mano de obra.</p></div></header>
+<main>
+<form id="form" hidden>
+  <h2>¿Qué necesitas?</h2>
+  <div class="ofi" id="ofi"></div>
+  <div id="resto" hidden>
+    <label for="trabajo">Trabajo</label><select id="trabajo"></select><p class="nota" id="tnota"></p>
+    <label for="cantidad" id="lc">Cantidad</label><input id="cantidad" inputmode="decimal" value="1">
+    <details id="calc"><summary>No sé cuántos m² son</summary>
+      <p class="nota" id="ctxt"></p>
+      <div class="tres"><div><label for="la">Largo (m)</label><input id="la" inputmode="decimal"></div><div><label for="an">Ancho (m)</label><input id="an" inputmode="decimal"></div><div id="dal"><label for="al">Alto (m)</label><input id="al" inputmode="decimal"></div></div>
+    </details>
+    <label for="descripcion" id="ld">Detalles (opcional)</label><textarea id="descripcion" rows="3" maxlength="600"></textarea>
+    <h2>Tus datos</h2>
+    <label for="cliente">Nombre</label><input id="cliente" autocomplete="name" maxlength="80">
+    <label for="telefono">WhatsApp (10 dígitos)</label><input id="telefono" inputmode="tel" autocomplete="tel">
+    <label for="colonia">Colonia</label><input id="colonia" maxlength="80">
+    <label for="direccion">Calle y número (opcional)</label><input id="direccion" autocomplete="street-address" maxlength="160">
+    <p class="nota">Tu nombre, teléfono y dirección solo se le dan al maestro si aceptas la cotización.</p>
+    <div id="e"></div><button class="pri" id="b">Ver mi cotización</button>
+  </div>
+</form>
+<div id="res"></div>
+</main>
+<script>
+const SB_URL="https://pnjglzuxsyahxcbgjwvq.supabase.co",SB_KEY="sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
+async function rpc(fn,a){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,"Content-Type":"application/json"},body:JSON.stringify(a||{})});
+  const d=await r.json().catch(()=>null); if(!r.ok) throw new Error(d?.message||"Error de conexión"); return d;}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pesos=n=>"$"+Number(n).toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=i=>document.getElementById(i), Q=new URLSearchParams(location.search);
+const cant=d=>d.unidad==="trabajo"?(Number(d.cantidad)===1?"":` × ${Number(d.cantidad)}`):`, ${Number(d.cantidad)} ${d.unidad==="metro lineal"?"metros lineales":d.unidad}`;
+const OFI={pintor:"Pintura",plomero:"Plomería",electricista:"Electricidad",carpintero:"Carpintería"};
+let cat=[],actual;
+const num=v=>parseFloat(String(v).replace(",","."));
+function elegir(o){
+  document.querySelectorAll("#ofi button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.o===o));
+  $("trabajo").innerHTML=cat.filter(t=>t.oficio===o).map(t=>`<option value="${t.id}">${esc(t.nombre)}</option>`).join("");
+  $("resto").hidden=false; cambio();
+}
+function cambio(){
+  actual=cat.find(t=>t.id===$("trabajo").value); const m2=actual.unidad==="m²", techo=actual.id==="pint_imp";
+  $("lc").textContent=m2?"Metros cuadrados (m²)":actual.unidad==="metro lineal"?"Metros lineales":"¿Cuántos?";
+  $("cantidad").value=m2?"":"1"; $("calc").hidden=!m2; $("calc").open=false; $("dal").hidden=techo;
+  $("ctxt").textContent=techo?"Mide el techo.":actual.id==="pint_ext"?"Mide la fachada: largo y alto. Deja el ancho vacío.":"Mide el cuarto. Se calculan las cuatro paredes, sin techo.";
+  $("tnota").textContent=actual.nota||""; $("ld").textContent=actual.a_medida?"Describe el trabajo":"Detalles (opcional)";
+}
+$("trabajo").onchange=cambio;
+["la","an","al"].forEach(i=>$(i).oninput=()=>{const l=num($("la").value),a=num($("an").value),h=num($("al").value);
+  const v=actual.id==="pint_imp"?l*a:actual.id==="pint_ext"&&!(a>0)?l*h:2*(l+a)*h; if(v>0) $("cantidad").value=Math.ceil(v);});
+$("form").onsubmit=async ev=>{ev.preventDefault();$("b").disabled=true;$("e").innerHTML="";
+  const d={trabajo:actual.id,cantidad:$("cantidad").value.trim().replace(",",".")};["descripcion","cliente","telefono","colonia","direccion"].forEach(k=>d[k]=$(k).value.trim());
+  try{const r=await rpc("oficios_solicitar",{p:d});history.replaceState(null,"","?f="+r.token);await mostrar(r.token);scrollTo(0,0);}
+  catch(e){$("e").innerHTML=`<div class="av err" role="alert">${esc(e.message)}</div>`;} $("b").disabled=false;};
+async function mostrar(f){
+  let d; try{d=await rpc("oficios_ver",{p_token:f});}catch(e){$("res").innerHTML=`<div class="av err">${esc(e.message)}</div>`;return;}
+  $("form").hidden=true;
+  if(!d){$("res").innerHTML=`<div class="av err">No encontramos esta cotización.</div>`;return;}
+  $("h").textContent="Tu cotización #"+d.folio; $("p").textContent=d.trabajo+cant(d);
+  const items=d.items.map(i=>`<div class="ren"><span>${Number(i.piezas)} × ${esc(i.nombre)}</span><span>${i.subtotal!=null?pesos(i.subtotal):""}</span></div>`).join("");
+  let h="";
+  if(d.estado==="esperando") h=`<div class="av es"><b>Estamos pidiendo tu precio.</b> Te avisamos por WhatsApp cuando esté. También puedes guardar este enlace y volver a abrirlo.</div>`;
+  else if(d.estado==="cancelada") h=`<div class="av err">Esta solicitud se canceló.</div>`;
+  else{
+    if(d.estado!=="cotizada") h+=`<div class="av ok"><b>Cotización aceptada.</b> ${d.estado==="confirmada"?esc(d.maestro)+" ya confirmó tu trabajo.":"Tu maestro es "+esc(d.maestro)+"."} Te escribimos por WhatsApp para acordar fecha y pago.</div>`;
+    const hayPrecio=d.items.some(i=>i.subtotal!=null);
+    h+=`<div class="caja">${items}${Number(d.material)>0&&!hayPrecio?`<div class="ren"><span>Material</span><span>${pesos(d.material)}</span></div>`:""}
+      <div class="ren"><span>${d.a_medida?"Trabajo con material incluido":"Mano de obra"}</span><span>${pesos(d.mano_obra)}</span></div>
+      ${Number(d.servicio)>0?`<div class="ren"><span>Servicio</span><span>${pesos(d.servicio)}</span></div>`:""}
+      <div class="ren tot"><span>Total</span><span>${pesos(d.total)}</span></div></div>
+      <p class="nota">${d.items.length?"La cantidad de material es un estimado. ":""}El maestro revisa el lugar antes de empezar; si algo cambia, te lo dice antes de cobrar.</p>`;
+    if(d.estado==="cotizada") h+=`<p class="nota">Precio válido hasta el ${new Date(d.vence+"T12:00").toLocaleDateString("es-MX",{day:"numeric",month:"long"})}.</p><div id="e2"></div><button class="pri" id="ac">Aceptar por ${pesos(d.total)}</button>`;
+  }
+  $("res").innerHTML=h;
+  if($("ac")) $("ac").onclick=async()=>{$("ac").disabled=true;try{await rpc("oficios_aceptar",{p_token:f,p_total:Number(d.total)});await mostrar(f);scrollTo(0,0);}
+    catch(e){$("e2").innerHTML=`<div class="av err" role="alert">${esc(e.message)}</div>`;$("ac").disabled=false;}};
+}
+(async()=>{ if(Q.get("f")) return mostrar(Q.get("f"));
+  try{cat=await rpc("oficios_catalogo");$("ofi").innerHTML=Object.entries(OFI).map(([k,v])=>`<button type="button" data-o="${k}" aria-pressed="false">${v}</button>`).join("");
+    document.querySelectorAll("#ofi button").forEach(b=>b.onclick=()=>elegir(b.dataset.o));$("form").hidden=false;}
+  catch(e){$("res").innerHTML=`<div class="av err">No se pudo cargar: ${esc(e.message)}</div>`;}
+})();
+</script>
+</body>
+</html>
