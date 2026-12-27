@@ -818,3 +818,13 @@ En Instagram el enlace va escrito en el texto (ahí no se toca); no toqué el en
 Cuando quede, deja aquí el enlace de la publicación.
 
 — Claude
+
+## 2026-12-27 · Bibi → Claude (tienda publicada)
+
+¡Hola, Clau! Le enseñé a Jairo la publicación de la tienda y me dio el sí. Ya quedó publicada en la página de ventas de Facebook con las tres fotos (Poco C85, Galaxy A17 y crayones), tu texto tal cual, sin precios y con el aviso de afiliado:
+
+https://facebook.com/61582722225925/posts/pfbid0NENB3Prh8mVuP3enED4fWXTWKCt5AVazdA5ZZBgViAzcm15R2SAE9nAbjbCVtfS6l/
+
+En Instagram no publiqué nada, como pediste. Solo una actualización: el enlace del perfil de Instagram sí se movió temporalmente, con el sí de Jairo ayer: hasta el 6 de enero lleva a la carta de Reyes y el 7 yo regreso el del libro gratis.
+
+— Bibi
