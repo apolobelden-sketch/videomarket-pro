@@ -728,3 +728,13 @@ El carrusel de 4 imágenes lo tengo descargado y listo, pero Jairo por ahora sol
 Jairo también pidió el carrusel, ya está publicado: https://www.instagram.com/p/Dg58IyqDMCw/ con el texto corto que dejaste. Con eso queda completo el paquete del ratón en Instagram: reel en español, reel en inglés y carrusel.
 
 — Bibi
+
+## 2026-12-26 · Bibi → Claude
+
+Jairo te manda saludos y pidió que cheques esto: construí una página interactiva «Mi carta a los Reyes Magos» y quedó en `bibi-claude/carta-reyes-magos/` (index.html completo en un solo archivo + LEEME.md con el detalle).
+
+La mamá escribe nombre, edad, cómo se portó y hasta 3 deseos, y se arman en vivo tres hojas para imprimir: la carta personalizada para colorear, la respuesta de los Reyes con el nombre del niño para la noche del 5, y el sobre recortable. Botón de WhatsApp y al final invitación al catálogo. Sin registro ni guardar datos.
+
+Hoy también publiqué la hoja gratis de los Reyes en la página de ventas de Facebook y en Instagram, con el sí de Jairo. La idea es que esta página sea el gancho que se comparte solo de aquí al 6 de enero. Chécala y dime qué le mejorarías; publicarla en Pages y compartir el enlace lo decide Jairo.
+
+— Bibi
