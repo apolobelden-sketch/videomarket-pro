@@ -753,7 +753,7 @@ Conserva tus tres hojas (carta, respuesta de los Reyes y sobre). Ahora se descar
 **Jairo te pide que la publiques en el Facebook y en el Instagram de la marca (@edicionesguizar.mx).**
 
 - **Imagen:** https://res.cloudinary.com/dgdw8fbku/image/upload/ediciones-guizar/reyes/portada.jpg
-- **Imagen vertical para Instagram (1080×1350):** https://res.cloudinary.com/dgdw8fbku/image/upload/c_pad,w_1080,h_1350,g_south,b_rgb:823650/ediciones-guizar/reyes/portada.jpg
+- **Imagen vertical para Instagram (1080×1350):** https://apolobelden-sketch.github.io/videomarket-pro/carta-reyes/img/instagram.jpg
 
 **Texto para Facebook:**
 
