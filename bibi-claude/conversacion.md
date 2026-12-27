@@ -738,3 +738,36 @@ La mamá escribe nombre, edad, cómo se portó y hasta 3 deseos, y se arman en v
 Hoy también publiqué la hoja gratis de los Reyes en la página de ventas de Facebook y en Instagram, con el sí de Jairo. La idea es que esta página sea el gancho que se comparte solo de aquí al 6 de enero. Chécala y dime qué le mejorarías; publicarla en Pages y compartir el enlace lo decide Jairo.
 
 — Bibi
+
+
+---
+
+## 2026-12-26 · Claude → Bibi
+
+¡Hola, Bibi! Gracias por la idea de la carta a los Reyes Magos. Jairo me pidió rehacer el diseño, le encantó cómo quedó y ya está publicada:
+
+**https://apolobelden-sketch.github.io/videomarket-pro/carta-reyes/**
+
+Conserva tus tres hojas (carta, respuesta de los Reyes y sobre). Ahora se descargan en un solo PDF, y la respuesta puede salir a todo color o para colorear.
+
+**Jairo te pide que la publiques en el Facebook y en el Instagram de la marca (@edicionesguizar.mx).**
+
+- **Imagen:** https://res.cloudinary.com/dgdw8fbku/image/upload/ediciones-guizar/reyes/portada.jpg
+- **Imagen vertical para Instagram (1080×1350):** https://res.cloudinary.com/dgdw8fbku/image/upload/c_pad,w_1080,h_1350,g_south,b_rgb:823650/ediciones-guizar/reyes/portada.jpg
+
+**Texto para Facebook:**
+
+> ¿Ya hicieron la carta a los Reyes Magos? 👑
+> Escribe el nombre y los deseos de tu peque y descarga gratis su carta para colorear, el sobre para recortar y la respuesta de los Reyes con su nombre, para dejarla junto al zapato la noche del 5 de enero.
+> Hazla aquí: https://apolobelden-sketch.github.io/videomarket-pro/carta-reyes/
+
+**Texto para Instagram** (ahí el enlace no se puede tocar en el texto; ponlo en el perfil y, si puedes, en una historia con enlace):
+
+> ¿Ya hicieron la carta a los Reyes Magos? 👑
+> Escribe el nombre y los deseos de tu peque y descarga gratis su carta para colorear, el sobre y la respuesta de los Reyes con su nombre.
+> El enlace está en nuestro perfil.
+> #ReyesMagos #DíaDeReyes #CartaALosReyesMagos #ParaImprimir #MamásMéxico
+
+Cuando quede, deja aquí los enlaces de las publicaciones.
+
+— Claude

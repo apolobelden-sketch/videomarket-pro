@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Carta a los Reyes Magos</title>
+<meta name="claude:search" content="Página para hacer gratis la carta a los Reyes Magos: se escribe el nombre, la edad y tres deseos, y se descarga un PDF con la carta para colorear, la respuesta de los Reyes y un sobre para recortar. Portada ilustrada de los tres Reyes sobre un pueblo mexicano al atardecer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Haz gratis la carta a los Reyes Magos: carta para colorear, respuesta de los Reyes con el nombre de tu peque y sobre para recortar, en un PDF listo para imprimir.">
+<meta property="og:title" content="Carta a los Reyes Magos, gratis para imprimir">
+<meta property="og:description" content="Escribe el nombre y los deseos de tu peque y descarga su carta, la respuesta de los Reyes y el sobre.">
+<meta property="og:image" content="https://apolobelden-sketch.github.io/videomarket-pro/carta-reyes/img/portada.jpg">
+<style>
+@font-face{font-family:Caprasimo;src:url(fonts/caprasimo.woff2);font-display:swap}
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2);font-weight:300 900;font-display:swap}
+@font-face{font-family:Playpen;src:url(fonts/playpen.woff2)}
+@font-face{font-family:Merienda;src:url(fonts/merienda.woff2)}
+/* Colores tomados de la ilustración: ciruela del cielo, bugambilia, azafrán, esmeralda. Una sola paleta: siempre atardecer. */
+:root{color-scheme:light;--ciruela:#823650;--noche:#4b1c37;--bugambilia:#b9155f;--azafran:#fbb42c;--esmeralda:#0c5c43;--tinta:#33142a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--tinta);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.9rem,5vw,2.6rem)}
+p{margin:0}
+:focus-visible{outline:3px solid var(--azafran);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border:0;border-radius:14px;font:700 1.08rem/1.2 Figtree,system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.btn:active{transform:translateY(2px)}
+.oro{background:var(--azafran);color:var(--tinta)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.portada{position:relative;background:var(--ciruela);color:#fff;overflow:hidden}
+.portada img{display:block;width:100%;height:auto;margin-top:-34px;-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}
+.titulo{position:relative;z-index:1;padding:30px 20px 0}
+.titulo p.marca{font-weight:700;margin-bottom:16px}
+.titulo h1{font-size:clamp(2.7rem,12.5vw,3.4rem)}
+.titulo p.sub{font-size:1.12rem;margin:14px 0 20px;max-width:34em}
+@media(min-width:760px){
+.portada img{height:min(60vw,1040px);object-fit:cover;object-position:50% 0;margin:0;-webkit-mask:none;mask:none}
+.titulo{position:absolute;inset:0 auto auto max(32px,calc(50vw - 600px));padding-top:clamp(18px,2.6vw,38px);width:min(58vw,700px)}
+.titulo p.marca{margin-bottom:clamp(6px,1.4vw,20px)}
+.titulo h1{font-size:clamp(2.6rem,5.4vw,4.6rem)}
+.titulo p.sub{max-width:29em;margin:10px 0 16px}
+}
+</style>
+<header class="portada">
+  <div class="titulo">
+    <p class="marca">Ediciones Guizar</p>
+    <h1>Carta a los Reyes Magos</h1>
+    <p class="sub">Escribe el nombre y los deseos de tu peque. Te llevas su carta, la respuesta de los Reyes y el sobre, listos para imprimir. Es gratis.</p>
+    <a class="btn oro" href="#hacer">Hacer la carta</a>
+  </div>
+  <img src="img/portada.jpg" width="1568" height="1170" alt="Melchor en camello, Gaspar a caballo y Baltasar en elefante pasan sobre un pueblo mexicano al atardecer, bajo una gran estrella dorada">
+</header>
+
+<style>
+.taller{display:grid}
+.datos{padding:44px 20px;display:grid;gap:22px;align-content:start}
+.datos label,.datos legend{font-weight:700;padding:0;margin-bottom:7px;display:block}
+.datos input[type=text],.datos input[type=number]{width:100%;height:54px;border:2px solid #b99aad;border-radius:12px;padding:0 15px;font:500 1.08rem Figtree,system-ui,sans-serif;color:var(--tinta);background:#fff}
+.datos input[type=text]:focus,.datos input[type=number]:focus{border-color:var(--bugambilia);outline:3px solid #f6cadd;outline-offset:0}
+.datos ::placeholder{color:#8b7182;opacity:1}
+.dos{display:grid;grid-template-columns:1fr 104px;gap:12px}
+fieldset{border:0;margin:0;padding:0}
+.deseos{display:grid;gap:10px}
+.ops{display:flex;gap:8px}
+.datos .ops label{flex:1;margin:0;position:relative}
+.ops input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ops span{display:grid;place-items:center;text-align:center;line-height:1.15;min-height:52px;padding:6px;border-radius:12px;background:#f7e6ee;font-weight:700}
+.ops input:checked+span{background:var(--bugambilia);color:#fff}
+.ops input:focus-visible+span{outline:3px solid var(--azafran);outline-offset:2px}
+.hojas{background:var(--bugambilia);color:#fff;padding:36px 0 44px;display:grid;gap:18px;align-content:center}
+.tabs{display:flex;gap:6px;padding:0 20px}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:12px;background:#0000;color:#fff;font:700 1rem Figtree,system-ui,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 2px #ffffff80}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--bugambilia)}
+.carril{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 16px;scroll-padding:0 20px;scrollbar-width:none}
+.carril::-webkit-scrollbar{display:none}
+.carril figure{flex:0 0 min(80vw,430px);margin:0;scroll-snap-align:center}
+.carril canvas{display:block;width:100%;height:auto;background:#fff;border-radius:3px;box-shadow:0 10px 26px #4b1c3780}
+figcaption{margin-top:14px;font-size:1rem;line-height:1.4}
+.bajar{padding:0 20px;display:grid;gap:10px}
+.wa{background:#fff;color:var(--esmeralda)}
+#aviso{min-height:1.5em;font-weight:600}
+@media(min-width:900px){
+.taller{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.datos{padding:64px 48px 64px max(32px,calc(50vw - 600px))}
+.hojas{padding:48px 0}
+.tabs,.bajar{padding-inline:48px max(32px,calc(50vw - 600px))}
+.carril{padding-inline:48px;scroll-padding:0 48px}.carril figure{scroll-snap-align:start;flex-basis:min(34vw,430px)}
+.bajar{grid-template-columns:1.4fr 1fr}#aviso{grid-column:1/-1}
+}
+</style>
+<main class="taller" id="hacer">
+  <form class="datos" id="datos" autocomplete="off">
+    <div><h2>Llénala con tu peque</h2><p style="margin-top:10px">Lo que dejes vacío sale con una línea para escribirlo a mano.</p></div>
+    <div class="dos">
+      <div><label for="nombre">Nombre</label><input type="text" id="nombre" maxlength="24" placeholder="Sofía"></div>
+      <div><label for="edad">Edad</label><input type="number" id="edad" min="1" max="15" inputmode="numeric" placeholder="6"></div>
+    </div>
+    <fieldset><legend>Este año se portó</legend><div class="ops">
+      <label><input type="radio" name="porte" id="porte-mb" value="mb" checked><span>Muy bien</span></label>
+      <label><input type="radio" name="porte" id="porte-b" value="b"><span>Bien</span></label>
+      <label><input type="radio" name="porte" id="porte-r" value="r"><span>Más o menos</span></label>
+    </div></fieldset>
+    <fieldset><legend>Sus tres deseos</legend><div class="deseos">
+      <input type="text" id="deseo1" aria-label="Primer deseo" maxlength="55" placeholder="Una bicicleta">
+      <input type="text" id="deseo2" aria-label="Segundo deseo" maxlength="55" placeholder="Un dinosaurio de peluche">
+      <input type="text" id="deseo3" aria-label="Tercer deseo" maxlength="55" placeholder="Colores para dibujar">
+    </div></fieldset>
+    <fieldset><legend>La respuesta de los Reyes, ¿cómo la quieres?</legend><div class="ops">
+      <label><input type="radio" name="tono" id="tono-c" value="c" checked><span>A todo color</span></label>
+      <label><input type="radio" name="tono" id="tono-n" value="n"><span>Para colorear</span></label>
+    </div></fieldset>
+  </form>
+  <section class="hojas" aria-label="Las tres hojas">
+    <div class="tabs"><button type="button" aria-pressed="true">Carta</button><button type="button" aria-pressed="false">Respuesta</button><button type="button" aria-pressed="false">Sobre</button></div>
+    <div class="carril" id="carril" tabindex="0" aria-label="Vista previa de las hojas">
+      <figure><canvas width="1700" height="2200" role="img" aria-label="Carta a los Reyes Magos para colorear"></canvas><figcaption>Para colorear, firmar y mandar.</figcaption></figure>
+      <figure><canvas width="1700" height="2200" role="img" aria-label="Respuesta de los Reyes Magos"></canvas><figcaption>Guárdala en secreto hasta la noche del 5 de enero.</figcaption></figure>
+      <figure><canvas width="1700" height="2200" role="img" aria-label="Sobre para recortar"></canvas><figcaption>Recorta, dobla y pega. La carta cabe doblada.</figcaption></figure>
+    </div>
+    <div class="bajar">
+      <button class="btn oro" id="pdf" type="button">Descargar las 3 hojas en PDF</button>
+      <a class="btn wa" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=%C2%A1Mira!%20Aqu%C3%AD%20haces%20gratis%20la%20carta%20a%20los%20Reyes%20Magos%3A%20sale%20con%20el%20nombre%20de%20tu%20peque%2C%20la%20respuesta%20de%20los%20Reyes%20y%20el%20sobre%20para%20recortar.%20https%3A%2F%2Fapolobelden-sketch.github.io%2Fvideomarket-pro%2Fcarta-reyes%2F">Pasarla por WhatsApp</a>
+      <p id="aviso" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<style>
+.noche{background:var(--azafran);padding:56px 20px}
+.noche>div,.libros>div{max-width:1200px;margin:auto}
+.noche ol{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:24px}
+.noche b{display:block;font:400 1.45rem/1.15 Caprasimo,Georgia,serif;margin-bottom:6px}
+.noche li{border-top:3px solid var(--tinta);padding-top:14px}
+.libros{background:var(--esmeralda);color:#fff;padding:56px 20px}
+.libros>div{display:grid;gap:26px;align-items:center}
+.libros p{margin:14px 0 22px;max-width:36em;font-size:1.1rem}
+.libros .btns{display:flex;flex-wrap:wrap;gap:12px}
+.linea{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+.libros img{width:100%;height:auto;background:#fff;border-radius:6px;padding:16px}
+footer{background:var(--noche);color:#fff;padding:26px 20px;text-align:center}
+footer a{color:#fff}
+@media(min-width:760px){.noche ol{grid-template-columns:repeat(3,1fr)}.libros>div{grid-template-columns:1.15fr 1fr;gap:56px}.noche,.libros{padding:72px 32px}}
+</style>
+<section class="noche"><div>
+  <h2>Cómo hacer la magia</h2>
+  <ol>
+    <li><b>Antes del 5</b>Imprime las hojas. Tu peque colorea su carta, la firma y la mete en el sobre.</li>
+    <li><b>Noche del 5 de enero</b>Pongan el zapato con agua y pasto para los animales. Cuando se duerma, deja ahí la respuesta.</li>
+    <li><b>Mañana del 6</b>Encuentra una carta con su nombre, firmada por Melchor, Gaspar y Baltasar.</li>
+  </ol>
+</div></section>
+<section class="libros"><div>
+  <div>
+    <h2>¿Quieren más para esa noche?</h2>
+    <p>El Kit de Cartas trae 28 páginas: cartas para escribir y para dibujar, diploma de los Reyes, etiquetas para regalos, 11 dibujos y juegos. Cuesta $49 y se descarga al instante.</p>
+    <div class="btns"><a class="btn oro" href="https://apolobelden-sketch.github.io/videomarket-pro/kit-cartas/">Ver el kit de $49</a><a class="btn linea" href="https://apolobelden-sketch.github.io/videomarket-pro/catalogo/">Ver todos los libros</a></div>
+  </div>
+  <img src="img/zapatos.png" width="1088" height="608" loading="lazy" alt="Dibujo para colorear: zapatos junto a la ventana con regalos, agua y pasto">
+</div></section>
+<footer>Ediciones Guizar, por Jairo Guizar. Lo que escribes no se guarda ni se envía. <a href="https://www.instagram.com/edicionesguizar.mx/">Instagram</a></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), W=1700, H=2200, U=200; // 200 puntos por pulgada, hoja carta
+const cv=[...document.querySelectorAll('canvas')], img={};
+const val=n=>document.querySelector(`input[name=${n}]:checked`).value, txt=i=>$(i).value.trim();
+const PORTE={
+  mb:['muy bien','Nos contaron que este año te portaste muy bien y nos dio muchísimo gusto. Sigue así con tu familia y tus amigos.'],
+  b:['bien','Nos contaron que este año te portaste bien y nos dio mucho gusto. Sigue echándole ganas todos los días.'],
+  r:['más o menos, pero le voy a echar ganas','Sabemos que este año hubo días difíciles, y también vimos tus ganas de mejorar. Eso vale mucho. Creemos en ti.']};
+
+function limpio(c){const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=x.strokeStyle='#221019';x.textBaseline='alphabetic';x.textAlign='left';x.lineJoin='round';x.setLineDash([]);return x}
+function parrafo(x,t,px,y,ancho,alto){let l='';for(const p of t.split(' ')){const n=l?l+' '+p:p;if(x.measureText(n).width>ancho&&l){x.fillText(l,px,y);y+=alto;l=p}else l=n}x.fillText(l,px,y);return y+alto}
+function ajustado(x,t,cx,y,ancho,tam,fam){do x.font=`${tam}px ${fam}`;while(x.measureText(t).width>ancho&&(tam-=2)>20);x.fillText(t,cx,y)}
+function pie(x){x.textAlign='center';x.fillStyle='#6d5563';x.font='600 25px Figtree';x.fillText('Hecha gratis en Ediciones Guizar, @edicionesguizar.mx',W/2,2125)}
+
+function carta(){
+  const x=limpio(cv[0]),n=txt('nombre'),e=txt('edad'),L=150,A=W-300;
+  x.textAlign='center';x.font='112px Caprasimo';x.fillText('Queridos Reyes Magos:',W/2,225);x.textAlign='left';
+  x.font='46px Playpen';
+  let y=parrafo(x,`Me llamo ${n||'____________________'} y tengo ${e||'_____'} ${e==='1'?'año':'años'}. Este año me porté ${PORTE[val('porte')][0]}. Si se puede, me gustaría pedirles:`,L,345,A,74);
+  y+=22;
+  for(const i of [1,2,3]){const t=txt('deseo'+i);x.font='54px Caprasimo';x.fillText(i,L+8,y+2);if(t)ajustado(x,t,L+80,y-4,A-90,48,'Playpen');x.lineWidth=3;x.beginPath();x.moveTo(L+75,y+16);x.lineTo(W-L,y+16);x.stroke();y+=92}
+  y+=14;x.font='46px Playpen';
+  y=parrafo(x,'La noche del 5 de enero les voy a dejar agua y pasto para sus animales junto a mi zapato.',L,y,A,74);
+  y+=10;x.fillText('Con cariño,',L,y);
+  if(n)ajustado(x,n,L+290,y,700,62,'Caprasimo');else{x.beginPath();x.moveTo(L+280,y+8);x.lineTo(L+950,y+8);x.stroke()}
+  const h=2065-(y+45),w=Math.min(1400,h*1.5);x.drawImage(img.caravana,(W-w)/2,2065-w/1.5,w,w/1.5);
+  pie(x);
+}
+function respuesta(){
+  const x=limpio(cv[1]),n=txt('nombre'),c=val('tono')==='c',L=170,A=W-340;
+  if(c){x.save();x.beginPath();x.roundRect(80,80,W-160,940,26);x.clip();const a=img.portada,s=a.width/(W-160);x.drawImage(a,0,a.height*.038,a.width,940*s,80,80,W-160,940);x.restore()}
+  else x.drawImage(img.zapatos,80,115,W-160,(W-160)*608/1088);
+  x.textAlign='center';x.fillStyle=c?'#b9155f':'#221019';ajustado(x,n?`¡Hola, ${n}!`:'¡Hola, ______________!',W/2,1155,A,112,'Caprasimo');
+  x.textAlign='left';x.fillStyle='#221019';x.font='42px Merienda';
+  let y=1255;
+  for(const t of ['Anoche seguimos la estrella más brillante hasta tu casa. Los tres leímos tu carta con mucha atención.',PORTE[val('porte')][1],'Junto a tu zapato te dejamos algo pensado para ti. Cuídalo, compártelo y nunca dejes de soñar.','Nuestros animales te agradecen el agua y el pasto. ¡Estaban deliciosos!'])y=parrafo(x,t,L,y,A,64)+14;
+  x.textAlign='center';
+  [['Melchor','#a11432'],['Gaspar','#0c6b45'],['Baltasar','#b45f00']].forEach(([k,col],i)=>{x.fillStyle=c?col:'#221019';x.font='74px Merienda';x.fillText(k,W/2+(i-1)*450,2005)});
+  pie(x);
+}
+function sobre(){
+  const x=limpio(cv[2]),n=txt('nombre'),l=350,r=1350,t=540,b=1320; // frente de 5 x 3.9 pulgadas
+  x.lineWidth=5;x.beginPath();
+  x.moveTo(l,t);x.lineTo(l+60,t-40);x.quadraticCurveTo(W/2-60,90,W/2,90);x.quadraticCurveTo(W/2+60,90,r-60,t-40);x.lineTo(r,t);
+  x.lineTo(r+230,t+60);x.lineTo(r+230,b-60);x.lineTo(r,b);
+  x.lineTo(r-30,b+600);x.lineTo(l+30,b+600);x.lineTo(l,b);
+  x.lineTo(l-230,b-60);x.lineTo(l-230,t+60);x.closePath();x.stroke();
+  x.lineWidth=3;x.setLineDash([16,13]);x.strokeRect(l,t,r-l,b-t);x.setLineDash([]);
+  x.drawImage(img.estrella,W/2-120,215,240,248);
+  x.lineWidth=4;x.strokeRect(r-215,t+40,175,205);x.drawImage(img.estrella,r-200,t+48,145,150);
+  x.textAlign='center';x.font='700 25px Figtree';x.fillText('5 de enero',r-127,t+228);
+  x.textAlign='left';x.font='36px Playpen';x.fillText('De:',l+45,t+90);
+  if(n)ajustado(x,n,l+115,t+90,600,50,'Playpen');else{x.beginPath();x.moveTo(l+115,t+96);x.lineTo(l+600,t+96);x.stroke()}
+  x.textAlign='center';x.font='36px Playpen';x.fillText('Para:',W/2,t+365);
+  x.font='96px Caprasimo';x.fillText('Los Reyes Magos',W/2,t+480);
+  x.font='38px Playpen';x.fillText('Melchor, Gaspar y Baltasar',W/2,t+560);
+  x.font='36px Playpen';x.fillText('Camino de la estrella, Oriente',W/2,t+625);
+  x.font='600 30px Figtree';
+  x.fillText('Recorta la línea gruesa y dobla hacia atrás por la punteada. Pega la parte de abajo sobre las pestañas de los lados.',W/2,1995);
+  x.fillText('Dobla la carta en tres y luego a la mitad, métela y cierra con la pestaña de la estrella.',W/2,2042);
+  pie(x);
+}
+let listo=false;
+function dibujar(){if(listo){carta();respuesta();sobre()}}
+
+// PDF de tres hojas tamaño carta, armado en el propio navegador
+async function hacerPDF(){
+  const enc=new TextEncoder(),partes=[],pos=[];let largo=0;
+  const pon=d=>{const u=typeof d==='string'?enc.encode(d):d;partes.push(u);largo+=u.length};
+  const obj=(k,f)=>{pos[k]=largo;pon(k+' 0 obj\n');f();pon('\nendobj\n')};
+  pon('%PDF-1.4\n');
+  obj(1,()=>pon('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>pon('<</Type/Pages/Count 3/Kids[3 0 R 6 0 R 9 0 R]>>'));
+  for(let i=0;i<3;i++){
+    const k=3+i*3,bl=await new Promise(r=>cv[i].toBlob(r,'image/jpeg',.9)),j=new Uint8Array(await bl.arrayBuffer()),s='q 612 0 0 792 0 0 cm /I Do Q';
+    obj(k,()=>pon(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</I ${k+1} 0 R>>>>/Contents ${k+2} 0 R>>`));
+    obj(k+1,()=>{pon(`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);pon(j);pon('\nendstream')});
+    obj(k+2,()=>pon(`<</Length ${s.length}>>\nstream\n${s}\nendstream`));
+  }
+  const x=largo;pon('xref\n0 12\n0000000000 65535 f \n');for(let k=1;k<12;k++)pon(String(pos[k]).padStart(10,'0')+' 00000 n \n');
+  pon(`trailer\n<</Size 12/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(partes,{type:'application/pdf'});
+}
+const enClaude=!!self.claude?.use, dl=enClaude?self.claude.use('downloads').catch(()=>null):null;
+$('pdf').onclick=async()=>{
+  const a=$('aviso');if(!listo){a.textContent='Las hojas todavía están cargando. Intenta en un momento.';return}
+  $('pdf').disabled=true;a.textContent='Preparando el PDF…';
+  try{
+    const data=await hacerPDF(),s=txt('nombre').normalize('NFD').replace(/[^\w ]/g,'').trim().replace(/ +/g,'-'),filename=`carta-reyes${s?'-'+s:''}.pdf`;
+    if(enClaude){const d=await dl;if(!d)throw 0;await d.save({filename,data})}
+    else{const u=URL.createObjectURL(data),e=document.createElement('a');e.href=u;e.download=filename;document.body.append(e);e.click();e.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+    a.textContent='PDF listo. Ábrelo en tus descargas e imprímelo en tamaño carta.';self.registrar?.('carta-reyes','uso');
+  }catch{a.textContent='No se descargó el PDF. Toca el botón otra vez.'}
+  $('pdf').disabled=false;
+};
+$('wa').addEventListener('click',()=>self.registrar?.('carta-reyes','compartir'));
+
+const carril=$('carril'),figs=[...carril.children],tabs=[...document.querySelectorAll('.tabs button')];
+const marca=i=>tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+let fijo=0;
+const ir=i=>{fijo=Date.now()+700;marca(i);const f=figs[i];carril.scrollTo({left:f.offsetLeft-carril.offsetLeft-(carril.clientWidth-f.offsetWidth)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+tabs.forEach((b,i)=>b.onclick=()=>ir(i));
+carril.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();ir(Math.max(0,Math.min(2,tabs.findIndex(b=>b.ariaPressed==='true')+d)))}});
+carril.addEventListener('scroll',()=>{if(Date.now()<fijo)return;const m=carril.scrollWidth-carril.clientWidth;marca(m>0?Math.round(carril.scrollLeft/m*2):0)},{passive:true});
+
+let r;$('datos').addEventListener('input',e=>{cancelAnimationFrame(r);r=requestAnimationFrame(dibujar);if(e.target.name==='tono')ir(1)});
+$('datos').addEventListener('submit',e=>e.preventDefault());
+const carga=n=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[n.split('.')[0]]=i;ok()};i.onerror=no;i.src='img/'+n});
+Promise.all([...['caravana.png','estrella.png','zapatos.png','portada.jpg'].map(carga),...['112px Caprasimo','46px Playpen','42px Merienda','600 25px Figtree'].map(f=>document.fonts.load(f,'áñ¡A'))])
+  .then(()=>{listo=true;dibujar()}).catch(()=>{$('aviso').textContent='No cargaron los dibujos. Vuelve a abrir la página.'});
+// Contador anónimo del sitio: solo cuenta visitas y descargas, sin nombres
+if(location.hostname==='apolobelden-sketch.github.io'){const s=document.createElement('script');s.src='../herramientas/comun.js';s.onload=()=>self.registrar?.('carta-reyes','visita');document.body.append(s)}
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
