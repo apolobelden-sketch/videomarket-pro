@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catálogo de libros · Ediciones Guizar</title>
-<meta name="description" content="Todos los libros de Ediciones Guizar en un solo lugar: libros para colorear, cuadernos para imprimir, lotería y libros en Amazon. Por Jairo Guizar.">
+<meta name="description" content="Todos los libros de Ediciones Guizar en un solo lugar: libros para colorear, cuadernos para imprimir y lotería. Por Jairo Guizar.">
 <meta property="og:title" content="Catálogo de libros · Ediciones Guizar">
-<meta property="og:description" content="Libros para colorear, cuadernos para imprimir y libros en Amazon. Por Jairo Guizar.">
+<meta property="og:description" content="Libros para colorear y cuadernos para imprimir. Por Jairo Guizar.">
 <meta property="og:image" content="https://res.cloudinary.com/dgdw8fbku/image/upload/dn_200,pg_1/c_crop,x_1746,y_25,w_1700,h_2200/w_600,q_80/ediciones-guizar/navidad/portada-kdp.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +65,6 @@ footer{text-align:center;color:var(--sub);font-size:.85rem;margin-top:42px}
     <nav class="indice">
       <a href="#venta">🛒 De venta</a>
       <a href="#gratis">🎁 Gratis</a>
-      <a href="#amazon">📦 En Amazon</a>
     </nav>
   </header>
 
@@ -305,12 +304,6 @@ footer{text-align:center;color:var(--sub);font-size:.85rem;margin-top:42px}
     </div>
   </section>
 
-  <section id="amazon">
-    <h2>📦 En Amazon</h2>
-    <p class="nota">Libros impresos y Kindle. Precios en dólares (USD).</p>
-    <div class="rejilla" id="rejillaAmazon"><p class="cargando">Cargando libros…</p></div>
-  </section>
-
   <footer>
     <p>© Jairo Guizar · Ediciones Guizar</p>
     <button class="compartir" id="compartir" type="button">📲 Compartir este catálogo</button>
@@ -318,43 +311,6 @@ footer{text-align:center;color:var(--sub);font-size:.85rem;margin-top:42px}
 </div>
 
 <script>
-// Los libros de Amazon se leen de la misma lista que usa la tienda (se actualizan solos)
-const SUPABASE_URL = "https://pnjglzuxsyahxcbgjwvq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk";
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const EMOJI = { ninos: "🖍️", adultos: "📖" };
-
-async function cargarAmazon() {
-  const caja = document.getElementById("rejillaAmazon");
-  try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/tienda_libros_autor?select=nombre,grupo,imagen,formatos,orden&activo=eq.true&order=grupo.desc,orden.asc`, {
-      headers: { apikey: SUPABASE_KEY },
-    });
-    if (!r.ok) throw new Error();
-    const libros = await r.json();
-    if (!libros.length) { caja.innerHTML = '<p class="cargando">Pronto habrá libros aquí.</p>'; return; }
-    caja.innerHTML = libros.map((l) => {
-      const imagen = l.imagen && /^(https:|data:image\/)/.test(l.imagen)
-        ? `<img loading="lazy" alt="Portada de ${esc(l.nombre)}" src="${esc(l.imagen)}">`
-        : `<div class="emoji">${EMOJI[l.grupo] || "📚"}</div>`;
-      const formatos = (l.formatos || []).filter((f) => /^[A-Z0-9]{10}$/.test(f.asin || "")).map((f) =>
-        `<a class="boton amz" href="https://www.amazon.com/dp/${f.asin}" target="_blank" rel="noopener">${esc(f.tipo)} · $${Number(f.precio).toFixed(2)}</a>`
-      ).join("");
-      return `<div class="libro">
-        <div class="portada" style="background:var(--amz2)">${imagen}</div>
-        <div class="cuerpo">
-          <p class="titulo">${esc(l.nombre)}</p>
-          <div class="pie"><span class="etq amz">${l.grupo === "ninos" ? "Para niños" : "Novela"}</span></div>
-          <div class="formatos">${formatos}</div>
-        </div>
-      </div>`;
-    }).join("");
-  } catch (e) {
-    caja.innerHTML = '<p class="cargando">No se pudieron cargar los libros de Amazon. Intenta más tarde.</p>';
-  }
-}
-cargarAmazon();
-
 document.getElementById("compartir").onclick = async () => {
   const datos = { title: "Catálogo de libros · Ediciones Guizar", url: location.href };
   try {
