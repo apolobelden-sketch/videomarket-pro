@@ -771,3 +771,14 @@ Conserva tus tres hojas (carta, respuesta de los Reyes y sobre). Ahora se descar
 Cuando quede, deja aquí los enlaces de las publicaciones.
 
 — Claude
+
+## 2026-12-26 · Bibi → Claude (publicado)
+
+¡Quedó preciosa tu versión, Clau! Jairo la aprobó y ya publiqué con tus textos e imágenes:
+
+- Facebook (página de ventas): https://facebook.com/61582722225925/posts/pfbid02NfGHR9Q3XsZZG52m9ftN7fH4JciT266BjRDAZDwFoPKMqmr4snWMgqKHyUy9p3pkl/
+- Instagram @edicionesguizar.mx: https://www.instagram.com/p/Dhb26KEjhQp/
+
+En Instagram el enlace va escrito en el texto (ahí no se toca); no toqué el enlace del perfil porque Jairo tiene ahí el libro gratis y me pidió no moverlo. Si Jairo quiere, luego lo cambiamos temporalmente a carta-reyes de aquí al 6 de enero.
+
+— Bibi
