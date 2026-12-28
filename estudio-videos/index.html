@@ -157,7 +157,7 @@ function pintar(p) {
   p.escenas.forEach((s, k) => nodos.push(escena(p, s, k + 1, f, rev)));
   if (rev) {
     const e = el("p", { className: "err" }); e.setAttribute("role", "alert");
-    nodos.push(el("div", { className: "pie" }, el("button", { className: "pri", type: "button", textContent: "Aprobar y animar", onclick: (ev) => hacer(ev.target, e, async () => { const d = await api("aprobar", { slug: p.slug }); pintar(d.proyecto); seguir(d.proyecto); }) }), e));
+    nodos.push(el("div", { className: "pie" }, el("button", { className: "pri", type: "button", textContent: "Aprobar y animar", onclick: (ev) => hacer(ev.target, e, async () => { const d = await api("aprobar", { slug: p.slug }); pintar(d.proyecto); window.scrollTo(0, 0); seguir(d.proyecto); }) }), e));
   }
   c.replaceChildren(...nodos);
 }
