@@ -32,6 +32,7 @@ try:
     fichas = {}
     for n, p in CFG["fichas"].items():
         if str(p).startswith("http"): fichas[n] = Image.open(io.BytesIO(urllib.request.urlopen(p, timeout=60).read())).convert("RGB")   # ficha ya aprobada: se reutiliza
+        elif isinstance(p, dict): fichas[n] = dibujar(p["prompt"], 768, 768, S, [fichas[r].resize((512, 512), Image.LANCZOS) for r in p["refs"]])   # ficha derivada de otra (p. ej. el mismo hombre más joven)
         else: fichas[n] = dibujar(p, 768, 768, S)
         fichas[n].save(OUT + f"ficha-{n}.jpg", quality=95); log("ficha", n)
     hoja(list(fichas.items()), "hoja-fichas.jpg", len(fichas))

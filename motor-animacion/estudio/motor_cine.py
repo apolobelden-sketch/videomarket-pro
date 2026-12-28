@@ -10,7 +10,7 @@ try:
 except Exception: FF = shutil.which("ffmpeg") or "ffmpeg"
 HORIZ = CFG.get("formato") == "horizontal"
 W, H = (1920, 1080) if HORIZ else (1080, 1920)
-FPS, SR, MAX_SIL, PAUSA, FADE = 30, 24000, 0.35, 0.35, 0.4
+FPS, SR, MAX_SIL, PAUSA, FADE = 30, 24000, 0.35, CFG.get("pausa", 0.35), CFG.get("fade", 0.4)   # fade 0 = corte directo (sin encimar dos caras)
 
 def bajar(u, p):
     if not os.path.exists(p): urllib.request.urlretrieve(u, p)
