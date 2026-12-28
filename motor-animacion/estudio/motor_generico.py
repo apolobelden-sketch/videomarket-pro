@@ -31,7 +31,9 @@ def _parchar(A):
     return A
 ARMAR = _parchar(ARMAR)
 W, H, CUADROS, PASOS = 480, 832, 81, 25
-if CFG.get("formato") == "horizontal": W, H = 832, 480
+# Modo "tomas" (dic 2026): una sola toma corta por escena, sin encadenar (la segunda parte encadenada deformaba caras y manos) y más resolución
+if CFG.get("tomas"): W, H, CUADROS, PASOS = 576, 1024, 97, 28
+if CFG.get("formato") == "horizontal": W, H = H, W
 
 def reportar(msg, hechas=None):
     """Avance visible en el Estudio (llave pública de las páginas, no es secreta). Nunca detiene el trabajo."""
@@ -81,11 +83,18 @@ def trabajador(gpu, nombres):
             x0, y0 = (w - cw) // 2, (h - ch) // 2
             img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
             todos = []
-            for j in range(2):
+            for j in range(len(dict(ESCENAS)[nombre])):
                 pe, ne = emb[f"{nombre}-{j}"]
                 t0 = time.time()
-                frames = pipe(image=img, prompt_embeds=pe.to("cuda:0"), negative_prompt_embeds=ne.to("cuda:0"), height=H, width=W,
-                              num_frames=CUADROS, guidance_scale=5.0, num_inference_steps=PASOS).frames[0]
+                hacer = lambda im, w_, h_, n_: pipe(image=im, prompt_embeds=pe.to("cuda:0"), negative_prompt_embeds=ne.to("cuda:0"), height=h_, width=w_,
+                              num_frames=n_, guidance_scale=5.0, num_inference_steps=PASOS).frames[0]
+                try: frames = hacer(img, W, H, CUADROS)
+                except torch.cuda.OutOfMemoryError:      # no cupo en la tarjeta: misma toma en la medida probada
+                    frames = None
+                if frames is None:
+                    gc.collect(); torch.cuda.empty_cache(); log("sin memoria; repito en medida chica")
+                    w2, h2 = (832, 480) if W > H else (480, 832)
+                    frames = hacer(img.resize((w2, h2), Image.LANCZOS), w2, h2, 81)
                 frames = list(frames)
                 todos += frames if j == 0 else frames[1:]
                 ult = frames[-1]

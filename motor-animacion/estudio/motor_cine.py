@@ -15,7 +15,8 @@ FPS, SR, MAX_SIL, PAUSA, FADE = 30, 24000, 0.35, 0.35, 0.4
 def bajar(u, p):
     if not os.path.exists(p): urllib.request.urlretrieve(u, p)
     return p
-for i in range(1, N + 1):
+if not CFG.get("voz_unica"):
+  for i in range(1, N + 1):
     bajar(CFG["voz"] + f"{i}.wav", D + f"voz-{i}.wav"); bajar(CFG["voz"] + f"{i}.tiempos.json", D + f"voz-{i}.tiempos.json")
 F_TXT = bajar("https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf", D + "Poppins-Bold.ttf")
 
@@ -39,7 +40,16 @@ def acortar(x, tiempos):
     return x[keep], [[m(a), m(z)] for a, z in tiempos]
 
 audios, tiempos, dur = [], [], []
-for i in range(1, N + 1):
+if CFG.get("voz_unica"):      # una sola narración para todo el video: se parte a la mitad del silencio entre escenas
+    bajar(CFG["voz_unica"] + ".wav", D + "voz-u.wav"); bajar(CFG["voz_unica"] + ".tiempos.json", D + "voz-u.tiempos.json")
+    x = leer_wav(D + "voz-u.wav"); T = json.load(open(D + "voz-u.tiempos.json"))["t"]
+    cuenta = [len(" ".join(s).split()) for s in CFG["seg"]]; assert sum(cuenta) == len(T), "la voz no coincide con el guion"
+    k, ini = 0, 0.0
+    for q, c in enumerate(cuenta):
+        fin = (T[k + c - 1][1] + T[k + c][0]) / 2 if q < N - 1 else len(x) / SR
+        y, t = acortar(x[int(ini * SR):int(fin * SR)], [[max(a - ini, 0), max(z - ini, 0)] for a, z in T[k:k + c]])
+        audios.append(y); tiempos.append(t); dur.append(len(y) / SR); k += c; ini = fin
+for i in ([] if CFG.get("voz_unica") else range(1, N + 1)):
     y, t = acortar(leer_wav(D + f"voz-{i}.wav"), json.load(open(D + f"voz-{i}.tiempos.json"))["t"])
     audios.append(y); tiempos.append(t); dur.append(len(y) / SR)
 INI = [0.5]
