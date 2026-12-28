@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121715">
+<title>Estudio de Videos · Ediciones Guizar</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121715;--sup:#1b2320;--sup2:#26312d;--tx:#eef3ef;--sub:#a5b3ac;--line:#33403b;--ac:#ffc63a;--acx:#1d1600;--ok:#7bdca4;--bad:#ff9a8a;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+main,header{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:var(--tx);text-decoration:none;font:700 1.15rem "Bricolage Grotesque",system-ui,sans-serif}
+h1{font-size:clamp(1.7rem,7vw,2.6rem);margin:8px 0 16px}
+h2{font-size:1.25rem;margin:36px 0 12px}
+button,.btn{font:inherit;font-weight:650;border:0;border-radius:12px;min-height:48px;padding:10px 18px;background:var(--sup2);color:var(--tx);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.pri{background:var(--ac);color:var(--acx);width:100%}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+textarea,input{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{resize:vertical;min-height:110px}
+.caja{background:var(--sup);border-radius:18px;padding:16px}
+label.t,legend{display:block;font-weight:650;margin:0 0 8px;padding:0}
+fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.ops label{position:relative}
+.ops input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.ops span{display:flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:var(--sup2);border:2px solid transparent}
+.ops input:checked+span{border-color:var(--ac);color:var(--ac)}
+.ops input:focus-visible+span{outline:3px solid var(--ac);outline-offset:2px}
+form .pri{margin-top:22px}
+.nota{color:var(--sub);font-size:.92rem;margin:10px 0 0}
+.err{color:var(--bad)}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.v{color:inherit;text-decoration:none;display:block;min-width:0}
+.v .m{aspect-ratio:3/4;border-radius:14px;background:var(--sup2);overflow:hidden;display:grid;place-items:center;color:var(--sub);font-size:.9rem}
+.v img{width:100%;height:100%;object-fit:cover;display:block}
+.v b{display:block;margin-top:8px;line-height:1.25}
+.v small{color:var(--sub)}.v small.ok{color:var(--ok)}.v small.act{color:var(--ac)}.v small.bad{color:var(--bad)}
+.esc{display:grid;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.esc .im{border-radius:14px;overflow:hidden;background:var(--sup2);display:grid;place-items:center;color:var(--sub);max-height:62vh;width:100%}
+.im.vertical{aspect-ratio:9/16;max-width:270px;justify-self:center}.im.horizontal{aspect-ratio:16/9}
+.esc img{width:100%;height:100%;object-fit:cover;display:block}
+.esc p{margin:0 0 6px}.esc .n{color:var(--sub);font-size:.9rem}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.fila>*{flex:1 1 130px}
+.ed{margin-top:12px}.ed textarea{min-height:76px}
+@media(min-width:640px){.esc{grid-template-columns:270px 1fr;align-items:start}.esc.horizontal{grid-template-columns:360px 1fr}.pri{width:auto;min-width:240px}}
+#barra{height:10px;border-radius:9px;background:var(--sup2);overflow:hidden;margin:14px 0 8px}#barra i{display:block;height:100%;background:var(--ac);transition:width .5s}
+video{width:100%;max-height:76vh;border-radius:16px;background:#000;display:block}
+.pie{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><a href="#">Estudio de Videos</a><a class="btn" href="#" id="volver" hidden>Mis videos</a></header>
+<main>
+  <section id="acceso" class="caja" hidden>
+    <form id="fAcc"><label class="t" for="clave">Código de acceso</label>
+      <input id="clave" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p class="nota">Es el mismo código del Director.</p><button class="pri">Entrar</button><p class="err" id="eAcc" role="alert"></p></form>
+  </section>
+
+  <section id="inicio" hidden>
+    <h1>¿Qué video hacemos hoy?</h1>
+    <form id="fNuevo" class="caja">
+      <label class="t" for="tema">Cuéntame la historia o la idea</label>
+      <textarea id="tema" maxlength="900" required placeholder="Un panadero de Nogales encuentra una carta vieja dentro de un costal de harina"></textarea>
+      <fieldset><legend>Estilo</legend><div class="ops">
+        <label><input type="radio" name="estilo" value="realista" checked><span>Realista</span></label>
+        <label><input type="radio" name="estilo" value="animado3d"><span>Animado 3D</span></label>
+        <label><input type="radio" name="estilo" value="dibujo2d"><span>Dibujo 2D</span></label>
+        <label><input type="radio" name="estilo" value="acuarela"><span>Acuarela</span></label></div></fieldset>
+      <fieldset><legend>Forma</legend><div class="ops">
+        <label><input type="radio" name="formato" value="vertical" checked><span>Vertical (TikTok, Shorts)</span></label>
+        <label><input type="radio" name="formato" value="horizontal"><span>Horizontal (YouTube)</span></label></div></fieldset>
+      <fieldset><legend>Duración</legend><div class="ops">
+        <label><input type="radio" name="escenas_n" value="3"><span>25 segundos</span></label>
+        <label><input type="radio" name="escenas_n" value="5" checked><span>40 segundos</span></label>
+        <label><input type="radio" name="escenas_n" value="8"><span>1 minuto</span></label></div></fieldset>
+      <fieldset><legend>Voz</legend><div class="ops">
+        <label><input type="radio" name="voz" value="mujer" checked><span>Mujer</span></label>
+        <label><input type="radio" name="voz" value="hombre"><span>Hombre</span></label>
+        <label><input type="radio" name="voz" value="suave"><span>Mujer suave</span></label></div></fieldset>
+      <button class="pri">Crear las escenas</button>
+      <p class="nota">Primero ves las escenas. Nada se anima hasta que tú lo apruebes.</p>
+      <p class="err" id="eNuevo" role="alert"></p>
+    </form>
+    <h2>Mis videos</h2><div id="lista"></div>
+  </section>
+
+  <section id="proyecto" hidden></section>
+</main>
+<script>
+const FN = "https://pnjglzuxsyahxcbgjwvq.supabase.co/functions/v1/estudio-video";
+const IMG = "https://pnjglzuxsyahxcbgjwvq.supabase.co/storage/v1/object/public/archivos/libros/videos/";
+const $ = (i) => document.getElementById(i);
+const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+let clave = ls.get("director_clave") || ls.get("fabrica_clave") || "", reloj = 0, vista = 0;
+const el = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h.filter((x) => x != null)); return e; };
+
+async function api(accion, cuerpo = {}) {
+  let r;
+  try { r = await fetch(`${FN}?accion=${accion}`, { method: "POST", headers: { "Content-Type": "application/json", "x-fabrica-clave": clave }, body: JSON.stringify(cuerpo) }); }
+  catch (e) { throw new Error("No hay conexión. Revisa tu internet e intenta otra vez."); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { mostrar("acceso"); throw Object.assign(new Error("Ese código no es correcto."), { acceso: true }); }
+  if (!r.ok || d.error) throw new Error(d.error || "Algo falló. Intenta otra vez.");
+  return d;
+}
+function mostrar(id) { for (const s of ["acceso", "inicio", "proyecto"]) $(s).hidden = s !== id; $("volver").hidden = id !== "proyecto"; }
+
+const ETAPA = { nuevo: "Escribiendo la historia", escribiendo: "Escribiendo la historia", dibujos: "Creando las imágenes", pausado: "Esperando tu aprobación", voz: "Grabando la voz", listo: "En fila para animar", animando: "Animando", terminado: "Listo", error: "Hubo un problema" };
+const clase = (e) => e === "terminado" ? "ok" : e === "pausado" ? "act" : e === "error" ? "bad" : "";
+function miniatura(p) {
+  if (p.video_url) return p.video_url.replace("/video/upload/", "/video/upload/so_2,w_400,q_auto/").replace(/\.mp4$/, ".jpg");
+  if (!(p.avance?.dibujos || []).includes(1)) return null;
+  const v = p.avance?.ver?.[1]; return `${IMG}${p.slug}/e1${v ? "-v" + v : ""}.jpg`;
+}
+async function verInicio() {
+  const yo = ++vista;
+  mostrar("inicio");
+  try {
+    const { proyectos } = await api("estado");
+    if (yo !== vista) return;
+    $("lista").replaceChildren(...(proyectos.length ? proyectos.map((p) => {
+      const m = miniatura(p);
+      return el("a", { className: "v", href: "#" + p.slug }, el("div", { className: "m" }, m ? el("img", { src: m, alt: "", loading: "lazy" }) : "Sin imagen aún"), el("b", { textContent: p.titulo }), el("small", { className: clase(p.estado), textContent: ETAPA[p.estado] || p.estado }));
+    }) : [el("p", { className: "nota", textContent: "Aquí van a aparecer tus videos." })]));
+  } catch (e) { if (!e.acceso && yo === vista) $("lista").replaceChildren(el("p", { className: "err", textContent: e.message })); }
+}
+
+function avancePct(p) {
+  const n = p.escenas.length || 5;
+  return { nuevo: 4, escribiendo: 6, dibujos: 10 + 25 * p.dibujos / n, pausado: 35, voz: 42, listo: 50, animando: 55 + 40 * p.hechas / n, terminado: 100, error: 100 }[p.estado] ?? 5;
+}
+const EXPLICA = { nuevo: "Tarda unos segundos.", escribiendo: "Tarda unos segundos.", dibujos: "Tarda uno o dos minutos.", voz: "Sigue solo. Puedes cerrar la página.", listo: "Arranca cuando haya una tarjeta gráfica gratis disponible. Puedes cerrar la página.", animando: "La animación gratis tarda de una a dos horas. Puedes cerrar la página: te llega un aviso al celular." };
+function pintar(p) {
+  const f = p.ajustes?.formato || "vertical", rev = p.estado === "pausado" && !!p.ajustes, c = $("proyecto");
+  const nodos = [el("h1", { textContent: p.escenas.length || p.estado === "terminado" ? p.titulo : "Preparando tu video" })];
+  if (p.estado === "terminado" && p.video_url) {
+    nodos.push(el("video", { src: p.video_url, controls: true, playsInline: true, preload: "metadata" }),
+      el("div", { className: "fila" }, el("a", { className: "btn pri", href: p.video_url.replace("/upload/", "/upload/fl_attachment/"), textContent: "Descargar video" }),
+        navigator.share ? el("button", { type: "button", textContent: "Compartir", onclick: () => navigator.share({ title: p.titulo, url: p.video_url }).catch(() => {}) }) : null));
+  } else if (p.estado === "error") {
+    const e = el("p", { className: "err", textContent: p.error || "El video se detuvo." });
+    nodos.push(e, el("button", { className: "pri", type: "button", textContent: "Intentar otra vez", onclick: (ev) => hacer(ev.target, e, async () => { await api("reintentar", { slug: p.slug }); cargar(p.slug); }) }));
+  } else if (rev) nodos.push(el("p", { textContent: "Revisa cada escena. Puedes cambiar el texto o pedir otra imagen antes de animar." }));
+  else {
+    const i = el("i"); i.style.width = avancePct(p) + "%";
+    nodos.push(el("p", { textContent: ETAPA[p.estado] + (p.estado === "animando" ? `: ${p.hechas} de ${p.escenas.length} escenas` : p.estado === "dibujos" ? `: ${p.dibujos} de ${p.escenas.length}` : "") }), el("div", { id: "barra" }, i), el("p", { className: "nota", textContent: EXPLICA[p.estado] || "" }));
+  }
+  p.escenas.forEach((s, k) => nodos.push(escena(p, s, k + 1, f, rev)));
+  if (rev) {
+    const e = el("p", { className: "err" }); e.setAttribute("role", "alert");
+    nodos.push(el("div", { className: "pie" }, el("button", { className: "pri", type: "button", textContent: "Aprobar y animar", onclick: (ev) => hacer(ev.target, e, async () => { const d = await api("aprobar", { slug: p.slug }); pintar(d.proyecto); seguir(d.proyecto); }) }), e));
+  }
+  c.replaceChildren(...nodos);
+}
+function escena(p, s, n, f, rev) {
+  const im = el("div", { className: "im " + f }, s.imagen ? el("img", { src: s.imagen, alt: `Escena ${n}` }) : "Creando imagen");
+  const texto = el("p", { textContent: s.lineas.join(" ") });
+  const der = el("div", {}, el("p", { className: "n", textContent: `Escena ${n} de ${p.escenas.length}` }), texto);
+  if (rev) {
+    const err = el("p", { className: "err" }); err.setAttribute("role", "alert");
+    const ed = el("div", { className: "ed", hidden: true });
+    const listo = (d) => { const nueva = escena(d.proyecto, d.proyecto.escenas[n - 1], n, f, true); caja.replaceWith(nueva); };
+    const abrir = (tipo) => {
+      ed.hidden = false; err.textContent = "";
+      const ta = el("textarea", { value: tipo === "texto" ? s.lineas.join("\n") : "", placeholder: tipo === "texto" ? "" : "Que sea de noche y el señor lleve sombrero (opcional)", maxLength: 500 });
+      ta.setAttribute("aria-label", tipo === "texto" ? "Texto que se narra" : "Qué le cambio a la imagen");
+      const b = el("button", { type: "button", className: "pri", textContent: tipo === "texto" ? "Guardar texto" : "Crear otra imagen" });
+      b.onclick = () => hacer(b, err, async () => {
+        if (tipo === "texto") { const t = ta.value.trim(); if (!t) throw new Error("Escribe el texto de la escena."); const l = t.split(/\n+/); listo(await api("escena", { slug: p.slug, n, lineas: [l[0], l.slice(1).join(" ")] })); }
+        else listo(await api("escena", { slug: p.slug, n, rehacer: true, cambio: ta.value.trim() }));
+      });
+      ed.replaceChildren(ta, el("div", { className: "fila" }, b, el("button", { type: "button", textContent: "Cancelar", onclick: () => { ed.hidden = true; } }))); ta.focus();
+    };
+    der.append(el("div", { className: "fila" }, el("button", { type: "button", textContent: "Cambiar texto", onclick: () => abrir("texto") }), el("button", { type: "button", textContent: "Otra imagen", onclick: () => abrir("imagen") })), ed, err);
+  }
+  const caja = el("article", { className: "esc " + f }, im, der);
+  return caja;
+}
+async function hacer(b, err, fn) {
+  const t = b.textContent; b.disabled = true; b.textContent = "Un momento…"; err.textContent = "";
+  try { await fn(); } catch (e) { err.textContent = e.message; }
+  b.disabled = false; b.textContent = t;
+}
+let ultimo = "";
+async function cargar(slug) {
+  const yo = ++vista; clearTimeout(reloj); mostrar("proyecto"); ultimo = "";
+  $("proyecto").replaceChildren(el("p", { textContent: "Abriendo tu video…" }));
+  try { const d = await api("detalle", { slug }); if (yo === vista) { pintar(d.proyecto); seguir(d.proyecto); } }
+  catch (e) { if (!e.acceso && yo === vista) $("proyecto").replaceChildren(el("p", { className: "err", textContent: e.message })); }
+}
+// Mientras la página está abierta empuja el trabajo rápido; cerrada, el estudio sigue solo cada 5 minutos.
+function seguir(p) {
+  clearTimeout(reloj);
+  if (["pausado", "terminado", "error"].includes(p.estado)) return;
+  const yo = vista, rapido = p.estado !== "animando" && p.estado !== "listo";
+  reloj = setTimeout(async () => {
+    let sig = p;
+    try {
+      if (rapido) await api("avanzar").catch((e) => { if (e.acceso) throw e; });
+      sig = (await api("detalle", { slug: p.slug })).proyecto;
+      if (yo !== vista) return;
+      const huella = JSON.stringify(sig); if (huella !== ultimo) { ultimo = huella; pintar(sig); }
+    } catch (e) { if (e.acceso) return; }
+    if (yo === vista) seguir(sig);
+  }, rapido ? 2500 : 45000);
+}
+
+$("fNuevo").onsubmit = (ev) => {
+  ev.preventDefault(); const d = new FormData(ev.target), b = ev.target.querySelector("button.pri");
+  hacer(b, $("eNuevo"), async () => {
+    const tema = $("tema").value.trim(); if (tema.length < 8) throw new Error("Cuéntame un poco más de la historia.");
+    const r = await api("crear", { modo: "cine", revisar: true, tema, estilo: d.get("estilo"), formato: d.get("formato"), escenas_n: Number(d.get("escenas_n")), voz: d.get("voz") });
+    $("tema").value = ""; location.hash = r.slug;
+  });
+};
+$("fAcc").onsubmit = (ev) => {
+  ev.preventDefault(); clave = $("clave").value.trim().toLowerCase();
+  hacer(ev.target.querySelector("button"), $("eAcc"), async () => { await api("estado"); ls.set("director_clave", clave); $("clave").value = ""; ruta(); });
+};
+function ruta() {
+  clearTimeout(reloj); if (!clave) return mostrar("acceso");
+  const s = decodeURIComponent(location.hash.slice(1)); window.scrollTo(0, 0);
+  /^[a-z0-9-]{3,40}$/.test(s) ? cargar(s) : verInicio();
+}
+addEventListener("hashchange", ruta); ruta();
+</script>
+</body>
+</html>

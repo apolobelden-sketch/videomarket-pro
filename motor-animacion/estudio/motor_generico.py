@@ -31,6 +31,18 @@ def _parchar(A):
     return A
 ARMAR = _parchar(ARMAR)
 W, H, CUADROS, PASOS = 480, 832, 81, 25
+if CFG.get("formato") == "horizontal": W, H = 832, 480
+
+def reportar(msg, hechas=None):
+    """Avance visible en el Estudio (llave pública de las páginas, no es secreta). Nunca detiene el trabajo."""
+    try:
+        import urllib.request
+        PUB = "sb_publishable_f3roew_gvKiClDkdKYieYg_d0_7fWUk"
+        rq = urllib.request.Request("https://pnjglzuxsyahxcbgjwvq.supabase.co/rest/v1/rpc/estudio_reportar_avance", method="POST",
+            data=json.dumps({"p_slug": CFG["slug"], "p_msg": msg, "p_hechas": hechas, "p_total": N}).encode(),
+            headers={"apikey": PUB, "Authorization": "Bearer " + PUB, "Content-Type": "application/json"})
+        urllib.request.urlopen(rq, timeout=20).read()
+    except Exception as e: print("aviso de avance falló:", e, flush=True)
 
 def logf(nombre):
     f = open(OUT + nombre, "a")
@@ -65,9 +77,9 @@ def trabajador(gpu, nombres):
     for nombre in nombres:
         try:
             img = load_image(BASE + ELEGIDOS[int(nombre[1:])] + ".jpg").convert("RGB")
-            w, h = img.size; cw = int(h * W / H)
-            x0 = int(max((w - cw) / 2, 0))
-            img = img.crop((x0, 0, x0 + cw, h)).resize((W, H), Image.LANCZOS)
+            w, h = img.size; cw = min(w, int(h * W / H)); ch = min(h, int(w * H / W))   # recorte centrado al formato del video
+            x0, y0 = (w - cw) // 2, (h - ch) // 2
+            img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
             todos = []
             for j in range(2):
                 pe, ne = emb[f"{nombre}-{j}"]
@@ -85,6 +97,8 @@ def trabajador(gpu, nombres):
                 torch.cuda.empty_cache()
             export_to_video(todos, OUT + f"clip-{nombre}.mp4", fps=24)
             log("clip", nombre, "listo", len(todos), "cuadros")
+            hechas = len([f for f in os.listdir(OUT) if f.startswith("clip-e")])
+            reportar(f"{hechas} de {N} escenas animadas", hechas)
         except Exception:
             log("ERROR en", nombre, traceback.format_exc()[-1500:])
     log("fin gpu", gpu)
@@ -134,7 +148,13 @@ try:
     for p in procs: p.wait()
     log("clips listos en", round((time.time() - t_ini) / 60), "min")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "opencv-python-headless"], check=False)
-    exec(compile(ARMAR, "armar", "exec"), {"__name__": "armar", "N": N})
+    reportar("Escenas listas. Armando el video final", N)
+    if CFG.get("armado") == "cine":
+        import urllib.request
+        cine = urllib.request.urlopen("https://raw.githubusercontent.com/apolobelden-sketch/videomarket-pro/main/motor-animacion/estudio/motor_cine.py", timeout=60).read().decode()
+        exec(compile(cine, "cine", "exec"), {"__name__": "cine", "N": N, "CFG": CFG})
+    else:
+        exec(compile(ARMAR, "armar", "exec"), {"__name__": "armar", "N": N})
     log("video listo en", round((time.time() - t_ini) / 60), "min")
 except Exception:
     log("ERROR", traceback.format_exc()[-3000:])
