@@ -78,7 +78,7 @@ def trabajador(gpu, nombres):
     log("modelo en gpu", gpu, round(torch.cuda.memory_allocated() / 1e9, 1), "GB")
     for nombre in nombres:
         try:
-            img = load_image(BASE + ELEGIDOS[int(nombre[1:])] + ".jpg").convert("RGB")
+            img = load_image((CFG.get("imagenes") or {}).get(nombre) or BASE + ELEGIDOS[int(nombre[1:])] + ".jpg").convert("RGB")
             w, h = img.size; cw = min(w, int(h * W / H)); ch = min(h, int(w * H / W))   # recorte centrado al formato del video
             x0, y0 = (w - cw) // 2, (h - ch) // 2
             img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
@@ -140,7 +140,10 @@ try:
     pt.tokenizer.save_pretrained(TMP + "tok")
     del pt; gc.collect(); torch.cuda.empty_cache()
     log("textos listos en", round(time.time() - t_ini), "s")
-    nombres = [e[0] for e in ESCENAS]
+    # CFG["clips"] = {"e1": url, ...}: escenas ya animadas que se reutilizan (para rehacer solo las que salieron mal)
+    import urllib.request
+    for nom, u in (CFG.get("clips") or {}).items(): urllib.request.urlretrieve(u, OUT + f"clip-{nom}.mp4")
+    nombres = [e[0] for e in ESCENAS if e[0] not in (CFG.get("clips") or {})]
     n_gpu = torch.cuda.device_count()
     grupos = [nombres[0::2], nombres[1::2]] if n_gpu >= 2 else [nombres]
     yo = "/kaggle/src/script.py"
@@ -150,6 +153,7 @@ try:
     procs = []
     for g, grupo in enumerate(grupos):
         env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(g))
+        if not grupo: continue
         procs.append(subprocess.Popen([sys.executable, yo, "trabajador", str(g), ",".join(grupo)], env=env))
         for _ in range(120):   # espera a que cargue antes de lanzar el siguiente (memoria RAM)
             if os.path.exists(TMP + f"listo{g}") or procs[-1].poll() is not None: break
